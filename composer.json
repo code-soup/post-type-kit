@@ -1,0 +1,94 @@
+{
+	"name": "codesoup/post-type-kit",
+	"version": "1.0.0",
+	"description": "Post Type Kit is a PHP library for WordPress plugin developers. It gives custom post types a consistent data layer: an Entity wraps WP_Post and a Repository wraps WP_Query. Every project is organized the same way.",
+	"type": "library",
+	"license": "MIT",
+	"homepage": "https://github.com/code-soup/post-type-kit",
+	"support": {
+		"issues": "https://github.com/code-soup/post-type-kit/issues",
+		"source": "https://github.com/code-soup/post-type-kit"
+	},
+	"authors": [
+		{
+			"name": "Code Soup",
+			"email": "hi@codesoup.co",
+			"homepage": "https://www.codesoup.co"
+		}
+	],
+	"keywords": [
+		"wordpress",
+		"entity",
+		"repository",
+		"custom-post-type",
+		"json",
+		"metabox"
+	],
+	"require": {
+		"php": ">=8.2"
+	},
+	"suggest": {
+		"codesoup/metabox-schema": "Admin UI and schema validation for post edit screens (used by Abstract_Entity_Admin).",
+		"codesoup/options": "Global plugin settings tabs separate from Post Type Kit custom post types."
+	},
+	"repositories": [
+		{
+			"type": "vcs",
+			"url": "https://github.com/code-soup/metabox-schema.git"
+		}
+	],
+	"autoload": {
+		"psr-4": {
+			"CodeSoup\\PostTypeKit\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"CodeSoup\\PostTypeKit\\Tests\\": "tests/"
+		}
+	},
+	"require-dev": {
+		"codesoup/metabox-schema": "^1.3",
+		"brain/monkey": "^2.6",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"dg/bypass-finals": "^1.8",
+		"php-parallel-lint/php-console-highlighter": "^1.0",
+		"php-parallel-lint/php-parallel-lint": "^1.3.1",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpstan/phpstan": "^2.0",
+		"phpunit/phpunit": "^10.5",
+		"szepeviktor/phpstan-wordpress": "^2.0",
+		"wp-coding-standards/wpcs": "^3.0"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "8.2.0"
+		},
+		"sort-packages": true,
+		"optimize-autoloader": true
+	},
+	"scripts": {
+		"lint": "@php ./vendor/bin/parallel-lint . -e php --show-deprecated --exclude vendor --exclude .git",
+		"lint:phpcs": "vendor/bin/phpcs",
+		"lint:phpcbf": "vendor/bin/phpcbf",
+		"phpstan": "@php ./vendor/bin/phpstan analyse --memory-limit=512M",
+		"test": "phpunit",
+		"test:coverage": [
+			"@php -d pcov.directory=src ./vendor/bin/phpunit -c phpunit.coverage.xml",
+			"@php bin/assert-coverage.php coverage-clover.xml"
+		]
+	},
+	"scripts-descriptions": {
+		"lint": "Lint PHP files against parse errors",
+		"lint:phpcs": "Analyze code against WordPress coding standards",
+		"lint:phpcbf": "Fix coding standards warnings/errors automatically",
+		"phpstan": "Static analysis of src/ with PHPStan level 5",
+		"test": "Run PHPUnit test suite",
+		"test:coverage": "PHPUnit with PCOV on src/; fail below 100% lines"
+	},
+	"minimum-stability": "dev",
+	"prefer-stable": true
+}

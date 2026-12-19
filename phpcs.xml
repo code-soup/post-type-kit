@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ruleset name="codesoup-post-type-kit">
+	<description>PHP_CodeSniffer rules for codesoup/post-type-kit.</description>
+
+	<file>src</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+
+	<rule ref="WordPress">
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+
+	<config name="testVersion" value="8.2-"/>
+</ruleset>
