@@ -22,7 +22,7 @@ Implement `Entity_Constants_Interface` and either:
 | `admin_list_column_snapshot_map()` | Column id => excerpt snapshot key for primitive cells. |
 | `list_column_cell()` | Optional per-column rendering (defaults map snapshot fields and link the title column). |
 
-Extend `CodeSoup\PostTypeKit\Abstract_Entity_Constants` in your plugin `class-constants.php` and set `TEXT_DOMAIN` to your plugin slug. Override `admin_list_strings()`, columns, or `list_column_cell()` where the defaults are not enough. Bundled templates never call `__()` with a variable domain — all i18n stays in the constants class.
+Extend `CodeSoup\PostTypeKit\Abstract_Entity_Constants` in your plugin `class-constants.php`. Override `admin_list_strings()`, columns, or `list_column_cell()` with **literal** text domains in every `__()` call (e.g. `'acme-books'`). Package defaults use `'codesoup-post-type-kit'`. Bundled templates never call `__()` — all i18n stays in the constants class.
 
 `CAPABILITY_EDIT` still governs metabox save; both respect WordPress `map_meta_cap`.
 

@@ -20,7 +20,6 @@ class Book_Constants implements Entity_Constants_Interface {
 
 	public const POST_TYPE      = 'acme_book';
 	public const SCHEMA_VERSION = 1;
-	public const TEXT_DOMAIN      = 'post-type-kit-test';
 
 	public static function searchable_meta_map(): array {
 		return array(

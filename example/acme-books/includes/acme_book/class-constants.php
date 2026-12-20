@@ -38,10 +38,10 @@ final class Constants extends Abstract_Entity_Constants {
 	}
 
 	public static function admin_list_columns(): array {
-		$columns = parent::admin_list_columns();
-		$columns['status'] = __( 'Status', 'acme-books' );
-
-		return $columns;
+		return array(
+			'title'  => __( 'Title', 'acme-books' ),
+			'status' => __( 'Status', 'acme-books' ),
+		);
 	}
 
 	public static function admin_list_column_snapshot_map(): array {

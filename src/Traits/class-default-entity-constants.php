@@ -12,28 +12,24 @@ namespace CodeSoup\PostTypeKit\Traits;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Requires a TEXT_DOMAIN class constant on the using class.
+ * Package-default admin list copy (text domain is always literal in i18n calls).
  */
 trait Default_Entity_Constants {
 
 	public static function admin_list_strings(): array {
-		$domain = static::TEXT_DOMAIN;
-
 		return array(
-			'back_to_dashboard'   => __( '← Dashboard', $domain ),
-			'add_new'             => __( 'Add New', $domain ),
-			'pagination_page_of'  => __( 'Page %1$s of %2$s', $domain ),
-			'search_placeholder'  => __( 'Search…', $domain ),
-			'no_results'          => __( 'No items found.', $domain ),
-			'access_denied'       => __( 'You do not have permission to access this page.', $domain ),
+			'back_to_dashboard'  => __( '← Dashboard', 'codesoup-post-type-kit' ),
+			'add_new'            => __( 'Add New', 'codesoup-post-type-kit' ),
+			'pagination_page_of' => __( 'Page %1$s of %2$s', 'codesoup-post-type-kit' ),
+			'search_placeholder' => __( 'Search…', 'codesoup-post-type-kit' ),
+			'no_results'         => __( 'No items found.', 'codesoup-post-type-kit' ),
+			'access_denied'      => __( 'You do not have permission to access this page.', 'codesoup-post-type-kit' ),
 		);
 	}
 
 	public static function admin_list_columns(): array {
-		$domain = static::TEXT_DOMAIN;
-
 		return array(
-			'title' => __( 'Title', $domain ),
+			'title' => __( 'Title', 'codesoup-post-type-kit' ),
 		);
 	}
 

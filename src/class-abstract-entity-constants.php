@@ -16,14 +16,14 @@ use CodeSoup\PostTypeKit\Traits\Default_Entity_Constants;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Extend in plugins: set TEXT_DOMAIN and override label, column, or string methods as needed.
+ * Extend in plugins: override label, list string, or column methods with your plugin text domain literals.
  */
 abstract class Abstract_Entity_Constants implements Entity_Constants_Interface {
 
 	use Default_Admin_List_Constants;
 	use Default_Entity_Constants;
 
-	public const TEXT_DOMAIN = 'post-type-kit';
+	public const TEXT_DOMAIN = 'codesoup-post-type-kit';
 
 	abstract public static function searchable_meta_map(): array;
 

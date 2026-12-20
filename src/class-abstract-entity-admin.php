@@ -374,8 +374,7 @@ abstract class Abstract_Entity_Admin {
 			return;
 		}
 
-		$text_domain = $this->plugin->get_text_domain();
-		$message     = '<strong>' . esc_html__( 'Validation failed. Please fix the following errors:', $text_domain ) . '</strong><ul>';
+		$message = '<strong>' . esc_html__( 'Validation failed. Please fix the following errors:', 'codesoup-post-type-kit' ) . '</strong><ul>';
 		foreach ( $errors as $error ) {
 			$message .= '<li>' . esc_html( (string) $error ) . '</li>';
 		}
@@ -399,27 +398,26 @@ abstract class Abstract_Entity_Admin {
 		$labels          = $constants::get_labels();
 		$post_type_label = $labels['post_type_singular'];
 		$post_type       = $this->get_post_type();
-		$text_domain     = $this->plugin->get_text_domain();
 
 		$messages[ $post_type ] = array(
 			1  => sprintf(
 				/* translators: %s: post type singular label */
-				__( '%s updated.', $text_domain ),
+				__( '%s updated.', 'codesoup-post-type-kit' ),
 				$post_type_label
 			),
 			6  => sprintf(
 				/* translators: %s: post type singular label */
-				__( '%s saved.', $text_domain ),
+				__( '%s saved.', 'codesoup-post-type-kit' ),
 				$post_type_label
 			),
 			8  => sprintf(
 				/* translators: %s: post type singular label */
-				__( '%s submitted.', $text_domain ),
+				__( '%s submitted.', 'codesoup-post-type-kit' ),
 				$post_type_label
 			),
 			10 => sprintf(
 				/* translators: %s: post type singular label */
-				__( '%s draft updated.', $text_domain ),
+				__( '%s draft updated.', 'codesoup-post-type-kit' ),
 				$post_type_label
 			),
 		);
