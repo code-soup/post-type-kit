@@ -40,6 +40,7 @@ final class AdminListTableRenderTest extends TestCase {
 		Functions\when( 'add_query_arg' )->returnArg( 1 );
 		Functions\when( 'paginate_links' )->justReturn( '<span class="page-numbers">1</span>' );
 		Functions\when( 'absint' )->alias( static fn( $v ) => (int) $v );
+		Functions\when( 'get_edit_post_link' )->justReturn( 'http://example.com/wp-admin/post.php?post=1&action=edit' );
 	}
 
 	protected function tearDown(): void {

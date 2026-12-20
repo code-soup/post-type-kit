@@ -57,8 +57,8 @@ Add methods to your Entity as the plugin grows. Templates, REST handlers, WP-CLI
 
 Each post type needs a few small classes that fill in the abstract parts:
 
-- **Constants class** implementing `Entity_Constants_Interface` and using `Traits\Default_Entity_Constants`. It defines `POST_TYPE`, optionally `TEXT_DOMAIN` and `SCHEMA_VERSION`, `get_labels()`, `list_snapshot_keys()`, `searchable_meta_map()`, optional `post_type_capability_type()` / `post_type_extra_capabilities()` (WordPress derives edit/delete meta caps; extras merge only), optional `post_type_args()` / `post_type_labels()` partials for `register_post_type()`, and — for custom list UIs — override `admin_list_strings()`, `admin_list_columns()`, or `list_column_cell()` when needed. Use `capability_edit_posts()`, `capability_list_posts()`, and `capability_delete_posts()` instead of hard-coded cap slugs in plugin code.
-- **Entity** extending `Abstract_Entity`. It implements `from_array()`, `set_data()`, `generate_title()`, `generate_slug()`, `to_list_snapshot()`, `get_searchable_meta()` and `validate_domain()`.
+- **Constants class** implementing `Entity_Constants_Interface` and using `Traits\Default_Entity_Constants`. It defines `POST_TYPE`, optionally `TEXT_DOMAIN` and `SCHEMA_VERSION`, `get_labels()`, `list_snapshot_keys()`, `searchable_meta_map()`, optional `post_type_capability_type()` / `post_type_extra_capabilities()`, optional `post_type_args()` / `post_type_labels()` partials for `register_post_type()`, and — for custom list UIs — `admin_list_mode()`, `admin_list_menu_config()`, optional `admin_list_back_url()` / `admin_list_show_search()`, plus overrides for `admin_list_strings()`, `admin_list_columns()`, or `list_column_cell()` when needed. Use `capability_edit_posts()`, `capability_list_posts()`, and `capability_delete_posts()` instead of hard-coded cap slugs. See [admin list UI](docs/admin-list-ui.md).
+- **Entity** extending `Abstract_Entity`. It implements `from_array()`, `set_data()`, `generate_title()`, `generate_slug()`, `to_list_snapshot()` and `get_searchable_meta()`.
 - **Repository** extending `Abstract_Entity_Repository`. It declares the entity and constants classes.
 - **Admin** (optional) extending `Abstract_Entity_Admin`. It supplies the entity name, the metabox schema, and how to build an entity from validated input.
 
@@ -88,7 +88,7 @@ Each post type needs a few small classes that fill in the abstract parts:
 Add [codesoup/metabox-schema](https://github.com/code-soup/metabox-schema). Your Admin class returns the field schema, and Metabox Schema renders, sanitizes and validates it. `Abstract_Entity_Admin` then:
 
 - Registers the metabox and checks a nonce, user capability and autosave state.
-- Validates input on `wp_insert_post_data`, then runs your Entity's `validate_domain()`.
+- Validates input on `wp_insert_post_data` via Metabox Schema.
 - Writes `post_content` and `post_excerpt` JSON and sets the title and slug when validation passes.
 - Saves the post as a draft and shows the errors as an admin notice when validation fails.
 - Syncs searchable meta on `save_post_{post_type}`.
@@ -96,6 +96,10 @@ Add [codesoup/metabox-schema](https://github.com/code-soup/metabox-schema). Your
 ### Without Metabox Schema
 
 Skip `Abstract_Entity_Admin` and call `Repository::save()` from your own metabox, REST handler or any other code. The Entity and Repository handle `post_content` JSON, the excerpt snapshot and `post_meta` the same way.
+
+### Document field schema (with metabox-schema 1.4+)
+
+Keep one `metabox/schema.php` per post type as the **document** field map (not one schema per WordPress metabox). Point constants at the file with `METABOX_SCHEMA_PATH` and load via `metabox_schema()` (consumer pattern), or override `Abstract_Entity_Admin::get_metabox_schema()`. Hydrate entities with `MetaboxSchema\Schema::normalize()` in `set_data()` so stored JSON and admin validation share the same rules.
 
 ## Example plugin
 
@@ -137,10 +141,11 @@ Every `includes/<post_type>/` folder uses the same WordPress-style filenames (`a
 Namespace: `CodeSoup\PostTypeKit` (Composer classmap autoload under `src/`, WordPress-style `class-*.php` filenames).
 
 - `Post_Type` — register CPTs from a constants class (`register()`, `Constants::register_post_type()`)
+- `Post_Type_Capabilities` — capability map helpers for string `capability_type`
 - `Abstract_Entity`
 - `Abstract_Entity_Repository`
 - `Abstract_Entity_Admin` (requires Metabox Schema)
-- `Admin\Abstract_Entity_Admin_List_Table`, `Admin\Entity_Admin_List_Controller` ([admin list UI](docs/admin-list-ui.md)) — classes under `src/admin/`
+- `Admin\Abstract_Entity_Admin_List_Table`, `Admin\Entity_Admin_List_Controller`, `Admin\Admin_List_Menu_Config` ([admin list UI](docs/admin-list-ui.md)) — classes under `src/admin/`
 - `Contracts\Entity_Constants_Interface`, `Contracts\Plugin_Context_Interface` — under `src/contracts/`
 - `Traits\Default_Entity_Constants` (WordPress core list defaults, list copy, columns, cell rendering) — under `src/traits/`
 Site-wide settings tabs belong in [codesoup/options](https://github.com/code-soup/options), not in Post Type Kit's post JSON.

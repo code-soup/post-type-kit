@@ -28,7 +28,9 @@ final class AdminListTableTest extends TestCase {
 			static fn( $path = '' ) => 'http://example.com/wp-admin/' . ltrim( (string) $path, '/' )
 		);
 		Functions\when( 'sanitize_file_name' )->returnArg( 1 );
+		Functions\when( 'get_edit_post_link' )->justReturn( 'http://example.com/wp-admin/post.php?post=1&action=edit' );
 		Functions\when( 'esc_html' )->returnArg( 1 );
+		Functions\when( 'esc_url' )->returnArg( 1 );
 		Functions\when( 'esc_attr' )->returnArg( 1 );
 		Functions\when( 'wp_kses_post' )->returnArg( 1 );
 		Functions\when( 'wp_reset_postdata' )->justReturn( null );

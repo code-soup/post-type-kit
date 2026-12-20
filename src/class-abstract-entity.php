@@ -14,8 +14,17 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Child classes implement mapping hooks and domain rules; no persistence I/O here.
+ *
+ * @phpstan-consistent-constructor
  */
 abstract class Abstract_Entity {
+
+	/**
+	 * Override when the constants class is not `{namespace}\Constants`.
+	 *
+	 * @var class-string<Entity_Constants_Interface>|''
+	 */
+	protected const ENTITY_CONSTANTS_CLASS = '';
 
 	/**
 	 * @var int
@@ -30,16 +39,26 @@ abstract class Abstract_Entity {
 	protected array $data = array();
 
 	/**
-	 * Domain validation messages keyed by field.
-	 *
-	 * @var array<string, string>
-	 */
-	protected array $domain_errors = array();
-
-	/**
 	 * @return class-string<Entity_Constants_Interface>
 	 */
-	abstract protected function get_constants_class(): string;
+	protected function get_constants_class(): string {
+		if ( '' !== static::ENTITY_CONSTANTS_CLASS ) {
+			return static::ENTITY_CONSTANTS_CLASS;
+		}
+
+		$candidate = self::resolve_module_namespace( static::class ) . '\\Constants';
+		if ( ! class_exists( $candidate ) ) {
+			throw new \LogicException(
+				sprintf(
+					'Define %s::ENTITY_CONSTANTS_CLASS or add class %s.',
+					static::class,
+					$candidate
+				)
+			);
+		}
+
+		return $candidate;
+	}
 
 	/**
 	 * Hydrate internal state from a document fragment.
@@ -54,36 +73,111 @@ abstract class Abstract_Entity {
 	 * @param array<string, mixed> $input   Document fields.
 	 * @param array<string, mixed> $options Optional context (e.g. post_id).
 	 */
-	abstract public static function from_array( array $input, array $options = array() ): static;
+	public static function from_array( array $input, array $options = array() ): static {
+		$entity = new static();
+		$entity->set_post_id( (int) ( $options['post_id'] ?? 0 ) );
+		$entity->set_data( $input );
+
+		return $entity;
+	}
 
 	/**
 	 * Human-readable post title.
 	 */
-	abstract public function generate_title(): string;
+	public function generate_title(): string {
+		$key = $this->title_field_key();
+		if ( '' !== $key && isset( $this->data[ $key ] ) ) {
+			$title = trim( (string) $this->data[ $key ] );
+			if ( '' !== $title ) {
+				return $title;
+			}
+		}
+
+		return $this->untitled_title();
+	}
 
 	/**
 	 * Sanitized post_name.
 	 */
-	abstract public function generate_slug(): string;
+	public function generate_slug(): string {
+		return sanitize_title( $this->generate_title() );
+	}
 
 	/**
 	 * Subset of data for post_excerpt JSON list snapshots.
 	 *
 	 * @return array<string, mixed>
 	 */
-	abstract public function to_list_snapshot(): array;
+	public function to_list_snapshot(): array {
+		$constants = $this->get_constants_class();
+
+		return array_intersect_key(
+			$this->data,
+			array_flip( $constants::list_snapshot_keys() )
+		);
+	}
 
 	/**
 	 * Meta projections for WP_Query (meta_key => scalar value).
 	 *
 	 * @return array<string, scalar>
 	 */
-	abstract public function get_searchable_meta(): array;
+	public function get_searchable_meta(): array {
+		$constants = $this->get_constants_class();
+		$values    = array();
+
+		foreach ( $constants::searchable_meta_map() as $meta_key => $field_key ) {
+			if ( ! isset( $this->data[ $field_key ] ) ) {
+				continue;
+			}
+
+			$value = $this->data[ $field_key ];
+			if ( is_scalar( $value ) ) {
+				$values[ $meta_key ] = $value;
+			}
+		}
+
+		return $values;
+	}
 
 	/**
-	 * Apply domain invariants after schema validation.
+	 * Document field used for {@see generate_title()} when present.
 	 */
-	abstract public function validate_domain(): void;
+	protected function title_field_key(): string {
+		return 'title';
+	}
+
+	/**
+	 * Fallback post title when {@see title_field_key()} is empty.
+	 */
+	protected function untitled_title(): string {
+		$labels = $this->get_constants_class()::get_labels();
+
+		return sprintf(
+			/* translators: %s: post type singular label. */
+			__( 'Untitled %s', 'codesoup-post-type-kit' ),
+			$labels['post_type_singular']
+		);
+	}
+
+	/**
+	 * Namespace of the CPT module (parent of the entity class).
+	 */
+	protected function resolve_entity_namespace(): string {
+		return self::resolve_module_namespace( static::class );
+	}
+
+	/**
+	 * Parent namespace for an Admin / Entity / Constants trio (e.g. `AcmeBooks\Book\Admin` → `AcmeBooks\Book`).
+	 */
+	public static function resolve_module_namespace( string $class ): string {
+		$pos = strrpos( $class, '\\' );
+		if ( false === $pos ) {
+			return $class;
+		}
+
+		return substr( $class, 0, $pos );
+	}
 
 	/**
 	 * Load full document from a WordPress post.
@@ -108,13 +202,9 @@ abstract class Abstract_Entity {
 	 * Load list-oriented fields from post_excerpt when present; otherwise full document.
 	 */
 	public static function from_post_for_list( \WP_Post $post ): static {
-		$excerpt = trim( (string) $post->post_excerpt );
-
-		if ( '' !== $excerpt ) {
-			$snapshot = json_decode( $excerpt, true );
-			if ( is_array( $snapshot ) ) {
-				return static::from_array( $snapshot, array( 'post_id' => (int) $post->ID ) );
-			}
+		$snapshot = static::decode_list_snapshot( $post );
+		if ( is_array( $snapshot ) ) {
+			return static::from_array( $snapshot, array( 'post_id' => (int) $post->ID ) );
 		}
 
 		return static::from_post( $post );
@@ -126,12 +216,29 @@ abstract class Abstract_Entity {
 	 * @return array<string, mixed>|null
 	 */
 	public static function decode_list_snapshot( \WP_Post $post ): ?array {
+		return self::decode_excerpt_json( $post );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function decode_list_snapshot_or_empty( \WP_Post $post ): array {
+		$data = self::decode_excerpt_json( $post );
+
+		return is_array( $data ) ? $data : array();
+	}
+
+	/**
+	 * @return array<string, mixed>|null
+	 */
+	private static function decode_excerpt_json( \WP_Post $post ): ?array {
 		$excerpt = trim( (string) $post->post_excerpt );
 		if ( '' === $excerpt ) {
 			return null;
 		}
 
 		$data = json_decode( $excerpt, true );
+
 		return is_array( $data ) ? $data : null;
 	}
 
@@ -185,46 +292,5 @@ abstract class Abstract_Entity {
 			);
 		}
 		return $json;
-	}
-
-	public function has_validation_errors(): bool {
-		return ! empty( $this->domain_errors );
-	}
-
-	/**
-	 * @return array<string, string>
-	 */
-	public function get_validation_errors(): array {
-		return $this->domain_errors;
-	}
-
-	protected function add_domain_error( string $field, string $message ): void {
-		$this->domain_errors[ $field ] = $message;
-	}
-
-	public function clear_domain_errors(): void {
-		$this->domain_errors = array();
-	}
-
-	/**
-	 * @param list<string> $keys
-	 * @return array<string, mixed>
-	 */
-	protected function pick_data_keys( array $keys ): array {
-		$result = array();
-		foreach ( $keys as $key ) {
-			if ( array_key_exists( $key, $this->data ) ) {
-				$result[ $key ] = $this->data[ $key ];
-			}
-		}
-		return $result;
-	}
-
-	protected function format_date_ymd( string $date ): string {
-		$timestamp = strtotime( $date );
-		if ( false === $timestamp ) {
-			return '';
-		}
-		return gmdate( 'Y-m-d', $timestamp );
 	}
 }

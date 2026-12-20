@@ -45,7 +45,10 @@ final class Acme_Book extends Abstract_Entity {
 	}
 
 	public function to_list_snapshot(): array {
-		return $this->pick_data_keys( Constants::list_snapshot_keys() );
+		return array_intersect_key(
+			$this->data,
+			array_flip( Constants::list_snapshot_keys() )
+		);
 	}
 
 	public function get_searchable_meta(): array {
@@ -56,11 +59,5 @@ final class Acme_Book extends Abstract_Entity {
 			}
 		}
 		return $values;
-	}
-
-	public function validate_domain(): void {
-		if ( '' === ( $this->data['title'] ?? '' ) ) {
-			$this->add_domain_error( 'title', __( 'Title is required.', 'acme-books' ) );
-		}
 	}
 }

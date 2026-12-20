@@ -25,6 +25,7 @@ final class EntityAdminCustomListHooksTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		Functions\when( 'sanitize_key' )->returnArg( 1 );
 		Functions\expect( 'add_action' )->atLeast()->once();
 		Functions\expect( 'add_filter' )->atLeast()->once();
 	}

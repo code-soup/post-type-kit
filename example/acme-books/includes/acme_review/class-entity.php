@@ -54,7 +54,10 @@ final class Acme_Review extends Abstract_Entity {
 	}
 
 	public function to_list_snapshot(): array {
-		return $this->pick_data_keys( Constants::list_snapshot_keys() );
+		return array_intersect_key(
+			$this->data,
+			array_flip( Constants::list_snapshot_keys() )
+		);
 	}
 
 	public function get_searchable_meta(): array {
@@ -65,14 +68,5 @@ final class Acme_Review extends Abstract_Entity {
 			}
 		}
 		return $values;
-	}
-
-	public function validate_domain(): void {
-		if ( '' === ( $this->data['headline'] ?? '' ) ) {
-			$this->add_domain_error( 'headline', __( 'Headline is required.', 'acme-books' ) );
-		}
-		if ( 0 === (int) ( $this->data['book_post_id'] ?? 0 ) ) {
-			$this->add_domain_error( 'book_post_id', __( 'Choose a book for this review.', 'acme-books' ) );
-		}
 	}
 }

@@ -31,6 +31,28 @@ abstract class Abstract_Entity_Admin {
 
 	private const VALIDATION_QUERY_ARG = 'post_type_kit_validation_failed';
 
+	/**
+	 * Override when the constants class is not `{namespace}\Constants`.
+	 *
+	 * @var class-string<Entity_Constants_Interface>|''
+	 */
+	protected const ENTITY_CONSTANTS_CLASS = '';
+
+	/**
+	 * Override when the entity class is not `{namespace}\{NamespaceBasename}`.
+	 *
+	 * @var class-string<Abstract_Entity>|''
+	 */
+	protected const ENTITY_CLASS = '';
+
+	/**
+	 * Override to load metabox schema from a path other than `{admin}/metabox/schema.php`.
+	 */
+	protected const METABOX_SCHEMA_PATH = '';
+
+	/** @var array<class-string<static>, array<string, mixed>> */
+	private static array $metabox_schema_cache = array();
+
 	protected Plugin_Context_Interface $plugin;
 
 	protected Validator $validator;
@@ -47,24 +69,93 @@ abstract class Abstract_Entity_Admin {
 		$this->renderer  = $renderer ?? new Renderer();
 	}
 
-	abstract protected function get_entity_name(): string;
+	/**
+	 * Internal slug for metabox ids, nonces, and body classes (defaults to {@see Entity_Constants_Interface::POST_TYPE}).
+	 */
+	protected function get_entity_name(): string {
+		$constants = $this->get_constants_class();
+
+		return $constants::POST_TYPE;
+	}
 
 	/**
 	 * @return class-string<Entity_Constants_Interface>
 	 */
-	abstract protected function get_constants_class(): string;
+	protected function get_constants_class(): string {
+		if ( '' !== static::ENTITY_CONSTANTS_CLASS ) {
+			return static::ENTITY_CONSTANTS_CLASS;
+		}
+
+		$candidate = Abstract_Entity::resolve_module_namespace( static::class ) . '\\Constants';
+		if ( ! class_exists( $candidate ) ) {
+			throw new \LogicException(
+				sprintf(
+					'Define %s::ENTITY_CONSTANTS_CLASS or add class %s.',
+					static::class,
+					$candidate
+				)
+			);
+		}
+
+		return $candidate;
+	}
 
 	/**
 	 * @return class-string<Abstract_Entity>
 	 */
-	abstract protected function get_entity_class(): string;
+	protected function get_entity_class(): string {
+		if ( '' !== static::ENTITY_CLASS ) {
+			return static::ENTITY_CLASS;
+		}
+
+		$namespace = Abstract_Entity::resolve_module_namespace( static::class );
+		$basename  = substr( $namespace, strrpos( $namespace, '\\' ) + 1 );
+		$candidate = $namespace . '\\' . $basename;
+
+		if ( ! is_subclass_of( $candidate, Abstract_Entity::class ) ) {
+			throw new \LogicException(
+				sprintf(
+					'Define %s::ENTITY_CLASS or add entity class %s extending %s.',
+					static::class,
+					$candidate,
+					Abstract_Entity::class
+				)
+			);
+		}
+
+		return $candidate;
+	}
 
 	/**
 	 * Metabox-schema field definitions for this post type.
 	 *
 	 * @return array<string, mixed>
 	 */
-	abstract protected function get_metabox_schema(): array;
+	protected function get_metabox_schema(): array {
+		$class = static::class;
+
+		if ( isset( self::$metabox_schema_cache[ $class ] ) ) {
+			return self::$metabox_schema_cache[ $class ];
+		}
+
+		$path = static::METABOX_SCHEMA_PATH;
+		if ( '' === $path ) {
+			$ref  = new \ReflectionClass( $class );
+			$path = dirname( $ref->getFileName() ) . '/metabox/schema.php';
+		}
+
+		if ( ! is_readable( $path ) ) {
+			self::$metabox_schema_cache[ $class ] = array();
+			return array();
+		}
+
+		/** @var mixed $schema */
+		$schema = require $path;
+
+		self::$metabox_schema_cache[ $class ] = is_array( $schema ) ? $schema : array();
+
+		return self::$metabox_schema_cache[ $class ];
+	}
 
 	/**
 	 * Build entity from validated schema input during save.
@@ -72,11 +163,41 @@ abstract class Abstract_Entity_Admin {
 	 * @param array<string, mixed> $validated Sanitized schema fields.
 	 * @param array<string, mixed> $postarr   Raw post array from WordPress.
 	 */
-	abstract protected function build_entity_from_validated( array $validated, array $postarr ): Abstract_Entity;
+	protected function build_entity_from_validated( array $validated, array $postarr ): Abstract_Entity {
+		$class = $this->get_entity_class();
+
+		return $class::from_array(
+			$validated,
+			array( 'post_id' => (int) ( $postarr['ID'] ?? 0 ) )
+		);
+	}
 
 	protected function get_post_type(): string {
 		$constants = $this->get_constants_class();
 		return $constants::POST_TYPE;
+	}
+
+	/**
+	 * Schedule CPT registration on {@see init} (front, admin, and AJAX).
+	 *
+	 * Delegates to {@see Entity_Constants_Interface} via {@see Default_Entity_Constants::register_post_type()}.
+	 */
+	public function register_post_type(): void {
+		$constants = $this->get_constants_class();
+		$constants::register_post_type();
+	}
+
+	/**
+	 * Register the CPT and admin UI hooks (call once from the plugin service provider).
+	 */
+	public function register(): void {
+		$this->register_post_type();
+
+		if ( ! is_admin() || wp_doing_ajax() ) {
+			return;
+		}
+
+		$this->register_hooks();
 	}
 
 	public function register_hooks(): void {
@@ -225,13 +346,10 @@ abstract class Abstract_Entity_Admin {
 		$errors    = $this->validator->get_errors();
 
 		$entity = $this->build_entity_from_validated( $validated, $postarr );
-		$entity->clear_domain_errors();
-		$entity->validate_domain();
 
-		if ( $this->validator->has_errors() || $entity->has_validation_errors() ) {
-			$merged = array_merge( $errors, $entity->get_validation_errors() );
+		if ( $this->validator->has_errors() ) {
 			$data['post_status'] = 'draft';
-			$this->store_validation_errors( $merged, $post_id );
+			$this->store_validation_errors( $errors, $post_id );
 			add_filter( 'redirect_post_location', array( $this, 'add_validation_failed_query_arg' ) );
 			return $data;
 		}

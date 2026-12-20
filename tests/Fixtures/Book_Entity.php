@@ -42,7 +42,10 @@ class Book_Entity extends Abstract_Entity {
 	}
 
 	public function to_list_snapshot(): array {
-		return $this->pick_data_keys( Book_Constants::list_snapshot_keys() );
+		return array_intersect_key(
+			$this->data,
+			array_flip( Book_Constants::list_snapshot_keys() )
+		);
 	}
 
 	public function get_searchable_meta(): array {
@@ -53,11 +56,5 @@ class Book_Entity extends Abstract_Entity {
 			}
 		}
 		return $out;
-	}
-
-	public function validate_domain(): void {
-		if ( '' === ( $this->data['title'] ?? '' ) ) {
-			$this->add_domain_error( 'title', 'Title is required.' );
-		}
 	}
 }

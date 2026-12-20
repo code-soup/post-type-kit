@@ -61,10 +61,9 @@ For end-to-end stubs (fictional **book** CPT, `ExamplePlugin` / **Acme Books**),
 2. **List columns / badges** → `post_excerpt` via `to_list_snapshot()` (decode with `Abstract_Entity::decode_list_snapshot()` or hydrate with `from_post_for_list()`).
 3. **Queryable meta** → `get_searchable_meta()` written on save; keys declared in `searchable_meta_map()` on your constants class.
 
-## Validation split
+## Validation
 
-- **Form/schema** (metabox path) — `MetaboxSchema\Validator` inside `Abstract_Entity_Admin::validate_before_save()`.
-- **Domain** — concrete entity `validate_domain()` after `set_data()` (title/slug rules, cross-field logic).
+Admin save validation is **Metabox Schema only**: `MetaboxSchema\Validator` inside `Abstract_Entity_Admin::validate_before_save()`. Put rules in `metabox/schema.php` (`validation`, field types, sanitizers).
 
 ## Related skills
 

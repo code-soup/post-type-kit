@@ -36,6 +36,7 @@ final class AdminListTablePaginationSkipTest extends TestCase {
 		Functions\when( 'apply_filters' )->returnArg( 2 );
 		Functions\when( 'sanitize_file_name' )->returnArg( 1 );
 		Functions\when( 'absint' )->alias( static fn( $v ) => (int) $v );
+		Functions\when( 'get_edit_post_link' )->justReturn( 'http://example.com/wp-admin/post.php?post=1&action=edit' );
 	}
 
 	protected function tearDown(): void {

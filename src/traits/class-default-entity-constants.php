@@ -11,6 +11,7 @@ namespace CodeSoup\PostTypeKit\Traits;
 
 use CodeSoup\PostTypeKit\Admin\Admin_List_Mode;
 use CodeSoup\PostTypeKit\Post_Type;
+use CodeSoup\PostTypeKit\Post_Type_Capabilities;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,11 +22,19 @@ defined( 'ABSPATH' ) || exit;
  */
 trait Default_Entity_Constants {
 
+	public static function capability_edit(): string {
+		return Post_Type_Capabilities::edit_posts_capability( static::POST_TYPE );
+	}
+
+	public static function capability_list(): string {
+		return static::capability_edit();
+	}
+
 	/**
 	 * @return string|array{0: string, 1?: string}
 	 */
 	public static function post_type_capability_type(): string|array {
-		return sanitize_key( static::POST_TYPE );
+		return \sanitize_key( static::POST_TYPE );
 	}
 
 	/**
@@ -39,13 +48,13 @@ trait Default_Entity_Constants {
 		$type = static::post_type_capability_type();
 		if ( is_array( $type ) ) {
 			if ( isset( $type[1] ) && '' !== $type[1] ) {
-				return sanitize_key( (string) $type[1] );
+				return \sanitize_key( (string) $type[1] );
 			}
 
-			return sanitize_key( (string) $type[0] ) . 's';
+			return \sanitize_key( (string) $type[0] ) . 's';
 		}
 
-		return sanitize_key( $type ) . 's';
+		return \sanitize_key( $type ) . 's';
 	}
 
 	public static function capability_edit_posts(): string {
@@ -64,7 +73,27 @@ trait Default_Entity_Constants {
 	 * @return array<string, mixed>
 	 */
 	public static function post_type_args(): array {
-		return array();
+		$args = array(
+			'capability_type' => static::post_type_capability_type(),
+			'map_meta_cap'    => true,
+		);
+
+		if ( Admin_List_Mode::CUSTOM === static::admin_list_mode() ) {
+			$menu      = static::admin_list_menu_config();
+			$page_slug = (string) ( $menu['page_slug'] ?? '' );
+			$parent    = $menu['parent_slug'] ?? null;
+
+			if ( '' !== $page_slug ) {
+				// Top-level custom list: PTK registers the lone menu item; avoid a CPT submenu.
+				if ( null === $parent || '' === $parent ) {
+					$args['show_in_menu'] = false;
+				} else {
+					$args['show_in_menu'] = $page_slug;
+				}
+			}
+		}
+
+		return $args;
 	}
 
 	/**
@@ -85,20 +114,42 @@ trait Default_Entity_Constants {
 		return Admin_List_Mode::WORDPRESS;
 	}
 
-	public static function admin_list_page_slug(): string {
+	/**
+	 * {@inheritdoc}
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function admin_list_menu_config(): array {
+		return array(
+			'page_slug'       => '',
+			'parent_slug'     => null,
+			'page_title'      => '',
+			'menu_title'      => '',
+			'icon'            => 'dashicons-admin-post',
+			'position'        => null,
+			'parent_shell'    => null,
+			'redirect_from'   => null,
+			'hide_core_menu'      => true,
+			'shell_redirect_page' => null,
+			'show_search'                 => true,
+			'collapse_top_level_submenu'  => true,
+		);
+	}
+
+	/**
+	 * Whether the custom list page renders the search partial.
+	 */
+	public static function admin_list_show_search(): bool {
+		$show = static::admin_list_menu_config()['show_search'] ?? true;
+
+		return is_bool( $show ) ? $show : true;
+	}
+
+	/**
+	 * Admin URL for the list page header “back” control; empty hides the button.
+	 */
+	public static function admin_list_back_url(): string {
 		return '';
-	}
-
-	public static function admin_list_menu_parent_slug(): ?string {
-		return null;
-	}
-
-	public static function admin_list_menu_title(): string {
-		return '';
-	}
-
-	public static function admin_list_hide_wordpress_menu(): bool {
-		return true;
 	}
 
 	public static function admin_list_strings(): array {
@@ -124,7 +175,7 @@ trait Default_Entity_Constants {
 				? (string) $snapshot['title']
 				: $post->post_title;
 
-			$edit_link = get_edit_post_link( $post );
+			$edit_link = \get_edit_post_link( $post );
 			if ( is_string( $edit_link ) && '' !== $edit_link ) {
 				return sprintf(
 					'<a href="%s">%s</a>',

@@ -28,6 +28,7 @@ final class EntityAdminListControllerTest extends TestCase {
 		parent::setUp();
 		Monkey\setUp();
 		$this->plugin_root = dirname( __DIR__, 2 );
+		Functions\when( 'sanitize_key' )->returnArg( 1 );
 		Functions\when( 'trailingslashit' )->alias( static fn( $p ) => rtrim( (string) $p, '/' ) . '/' );
 		Functions\when( 'admin_url' )->alias( static fn( $path = '' ) => 'http://example.com/wp-admin/' . ltrim( (string) $path, '/' ) );
 		Functions\when( 'esc_html__' )->returnArg( 1 );
@@ -77,10 +78,16 @@ final class EntityAdminListControllerTest extends TestCase {
 	public function test_top_level_menu_registration(): void {
 		Functions\when( 'current_user_can' )->justReturn( true );
 		Functions\expect( 'add_menu_page' )->once();
+		Functions\expect( 'remove_submenu_page' )->once();
 
 		$constants = new class() extends Custom_List_Book_Constants {
-			public static function admin_list_menu_parent_slug(): ?string {
-				return null;
+			public static function admin_list_menu_config(): array {
+				return array_merge(
+					parent::admin_list_menu_config(),
+					array(
+						'parent_slug' => null,
+					)
+				);
 			}
 		};
 
@@ -151,6 +158,45 @@ final class EntityAdminListControllerTest extends TestCase {
 		$this->make_controller()->redirect_core_list_screen();
 	}
 
+	public function test_shell_menu_redirect_denies_without_cap(): void {
+		Functions\when( 'current_user_can' )->justReturn( false );
+		Functions\expect( 'wp_die' )->once()->andThrow( new \RuntimeException( 'wp_die' ) );
+
+		$constants = new class() extends Custom_List_Book_Constants {
+			public static function admin_list_menu_config(): array {
+				return array_merge(
+					parent::admin_list_menu_config(),
+					array(
+						'redirect_from' => 'plugin-dashboard',
+					)
+				);
+			}
+		};
+
+		$this->expectException( \RuntimeException::class );
+		$this->make_controller( $constants::class )->redirect_shell_menu_page();
+	}
+
+	public function test_shell_menu_redirect_when_capable(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\expect( 'wp_safe_redirect' )->once();
+		Functions\expect( 'exit' )->once()->andThrow( new \RuntimeException( 'exit' ) );
+
+		$constants = new class() extends Custom_List_Book_Constants {
+			public static function admin_list_menu_config(): array {
+				return array_merge(
+					parent::admin_list_menu_config(),
+					array(
+						'redirect_from' => 'plugin-dashboard',
+					)
+				);
+			}
+		};
+
+		$this->expectException( \RuntimeException::class );
+		$this->make_controller( $constants::class )->redirect_shell_menu_page();
+	}
+
 	public function test_filter_parent_file_skips_other_post_types(): void {
 		$screen            = new WP_Screen();
 		$screen->post_type = 'page';
@@ -166,8 +212,13 @@ final class EntityAdminListControllerTest extends TestCase {
 
 	public function test_register_hooks_no_page_slug_is_noop(): void {
 		$constants = new class() extends Custom_List_Book_Constants {
-			public static function admin_list_page_slug(): string {
-				return '';
+			public static function admin_list_menu_config(): array {
+				return array_merge(
+					parent::admin_list_menu_config(),
+					array(
+						'page_slug' => '',
+					)
+				);
 			}
 		};
 
@@ -223,8 +274,13 @@ final class EntityAdminListControllerTest extends TestCase {
 
 	public function test_register_hooks_omits_hide_action_when_not_hiding_core_menu(): void {
 		$constants = new class() extends Custom_List_Book_Constants {
-			public static function admin_list_hide_wordpress_menu(): bool {
-				return false;
+			public static function admin_list_menu_config(): array {
+				return array_merge(
+					parent::admin_list_menu_config(),
+					array(
+						'hide_core_menu' => false,
+					)
+				);
 			}
 		};
 
@@ -245,27 +301,37 @@ final class EntityAdminListControllerTest extends TestCase {
 		$this->assertFalse( $hide_registered );
 	}
 
-	public function test_register_hooks_top_level_skips_submenu_highlight_filters(): void {
+	public function test_top_level_menu_highlight_on_post_type_screen(): void {
 		$constants = new class() extends Custom_List_Book_Constants {
-			public static function admin_list_menu_parent_slug(): ?string {
-				return null;
+			public static function admin_list_menu_config(): array {
+				return array_merge(
+					parent::admin_list_menu_config(),
+					array(
+						'parent_slug' => null,
+						'page_slug'   => 'post-type-kit-test-books-top',
+					)
+				);
 			}
 		};
 
-		$filters = array();
-		Functions\when( 'add_filter' )->alias(
-			static function ( string $hook ) use ( &$filters ): void {
-				$filters[] = $hook;
-			}
+		$screen            = new WP_Screen();
+		$screen->post_type = Custom_List_Book_Constants::POST_TYPE;
+
+		Functions\when( 'get_current_screen' )->justReturn( $screen );
+
+		$plugin     = new Test_Plugin_Context( $this->plugin_root );
+		$table      = new Book_Admin_List_Table( $plugin );
+		$config     = Admin_List_Config::from_constants_class( $constants::class );
+		$controller = new Entity_Admin_List_Controller( $constants::class, $table, $config );
+
+		$this->assertSame(
+			'post-type-kit-test-books-top',
+			$controller->filter_parent_file( 'edit.php' )
 		);
-
-		$plugin = new Test_Plugin_Context( $this->plugin_root );
-		$table  = new Book_Admin_List_Table( $plugin );
-		$ctrl   = new Entity_Admin_List_Controller( $constants::class, $table );
-		$ctrl->register_hooks();
-
-		$this->assertNotContains( 'parent_file', $filters );
-		$this->assertNotContains( 'submenu_file', $filters );
+		$this->assertSame(
+			'post-type-kit-test-books-top',
+			$controller->filter_submenu_file( null, 'post-type-kit-test-books-top' )
+		);
 	}
 
 	public function test_register_hooks_attaches_wordpress_hooks_on_custom_mode(): void {

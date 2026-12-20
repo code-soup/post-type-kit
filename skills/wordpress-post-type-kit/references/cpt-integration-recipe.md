@@ -33,20 +33,19 @@ Create `class-constants.php` implementing `Entity_Constants_Interface` and using
 - Optional `post_type_capability_type()` (defaults to sanitized `POST_TYPE` slug; plural stem gets an `s` like WordPress) and `post_type_extra_capabilities()` for non-standard meta caps only.
 - Optional `post_type_args()` / `post_type_labels()` partials for `register_post_type()` (empty defaults on the trait). Do not pass a full `capabilities` map unless you need extras — `Post_Type::build_args()` sets `capability_type`, `map_meta_cap`, and merges extras only.
 - `capability_edit_posts()`, `capability_delete_posts()`, `capability_list_posts()` from the trait (override when cap slugs differ).
+- Custom list menus: `admin_list_mode()` + `admin_list_menu_config()` (see package `docs/admin-list-ui.md`).
 - Inherited defaults: `admin_list_strings()`, `admin_list_columns()`, `list_column_cell()` (override keys or columns as needed).
 - Core `edit.php` list by default from the trait, or set `admin_list_mode()` to `CUSTOM` (see package `docs/admin-list-ui.md`).
 
-Register the post type from your service provider (`Post_Type::register()` hooks `init`):
+Register the CPT and admin from your service provider (one call when args live on the constants class):
 
 ```php
-use CodeSoup\PostTypeKit\Post_Type;
-
-Post_Type::register( Constants::class, array(
-	'show_in_menu' => true,
-) );
-
-// or Constants::register_post_type( array( 'menu_icon' => 'dashicons-book' ) );
+$admin->register();
 ```
+
+`register()` schedules the CPT on `init` via `Constants::register_post_type()` and attaches admin hooks in the dashboard.
+
+For call-site overrides or multiple CPTs, use `Post_Type::register( Constants::class, array( … ) )` and `register_hooks()` separately (see Acme Books example).
 
 ## 3. Concrete entity
 
@@ -54,9 +53,10 @@ Extend `Abstract_Entity`:
 
 - `from_array()` / `set_data()` — map validated schema input to `$this->data`.
 - `generate_title()` / `generate_slug()` — presentation for `wp_posts`.
-- `to_list_snapshot()` — usually `pick_data_keys( Constants::list_snapshot_keys() )`.
+- `to_list_snapshot()` — usually `array_intersect_key( $this->data, array_flip( Constants::list_snapshot_keys() ) )`.
 - `get_searchable_meta()` — map document fields to meta keys from `searchable_meta_map()`.
-- `validate_domain()` — invariants not expressible in schema alone.
+
+Express field rules in metabox schema (`validation`, custom validators); admin save uses `MetaboxSchema\Validator` only.
 
 ## 4. Single schema source (recommended metabox path)
 

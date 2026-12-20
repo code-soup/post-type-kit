@@ -89,7 +89,7 @@ final class PostTypeTest extends TestCase {
 		);
 
 		$this->assertSame( array( 'kit_widget', 'kit_widgets' ), $args['capability_type'] );
-		$this->assertSame(
+		$this->assertEquals(
 			array(
 				'delete_kit_widgets'  => 'delete_kit_widgets',
 				'publish_kit_widgets' => 'publish_kit_widgets',

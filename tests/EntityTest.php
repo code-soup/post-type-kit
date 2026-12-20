@@ -114,15 +114,4 @@ final class EntityTest extends TestCase {
 		$book->to_json();
 	}
 
-	public function test_domain_validation_helpers(): void {
-		Monkey\Functions\when( 'sanitize_text_field' )->returnArg();
-		Monkey\Functions\when( 'sanitize_key' )->returnArg();
-		Monkey\Functions\when( '__' )->returnArg();
-
-		$book = Book_Entity::from_array( array( 'title' => '', 'isbn' => '', 'status' => 'draft' ) );
-		$book->validate_domain();
-		$this->assertTrue( $book->has_validation_errors() );
-		$book->clear_domain_errors();
-		$this->assertFalse( $book->has_validation_errors() );
-	}
 }

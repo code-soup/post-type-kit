@@ -21,6 +21,7 @@ final class AdminListConfigTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		Monkey\Functions\when( 'sanitize_key' )->returnArg( 1 );
 		Monkey\Functions\when( 'admin_url' )->alias(
 			static fn( $path = '' ) => 'http://example.com/wp-admin/' . ltrim( (string) $path, '/' )
 		);
@@ -44,7 +45,8 @@ final class AdminListConfigTest extends TestCase {
 
 		$this->assertTrue( $config->uses_custom_page() );
 		$this->assertFalse( $config->is_top_level_menu() );
-		$this->assertSame( 'All Books', $config->menu_title );
+		$this->assertSame( 'All Books', $config->menu->menu_title );
+		$this->assertTrue( $config->menu->show_search );
 		$this->assertStringContainsString( 'post-type-kit-test-books', $config->get_list_page_url() );
 	}
 

@@ -9,14 +9,50 @@ Implement `Entity_Constants_Interface` and use `CodeSoup\PostTypeKit\Traits\Defa
 | Method | Purpose |
 | --- | --- |
 | `admin_list_mode()` | `Admin_List_Mode::WORDPRESS` (default) or `Admin_List_Mode::CUSTOM`. |
-| `admin_list_page_slug()` | `admin.php?page=` slug when mode is `CUSTOM`. |
-| `admin_list_menu_parent_slug()` | Parent menu slug for a submenu; `null` registers a top-level menu. |
-| `admin_list_menu_title()` | Menu label; empty uses `post_type_plural` from `get_labels()`. |
-| `admin_list_hide_wordpress_menu()` | When `true` (default), removes the core CPT list menu and redirects `load-edit.php`. |
+| `admin_list_menu_config()` | When mode is `CUSTOM`: `page_slug`, optional `parent_slug`, `page_title`, `menu_title`, `icon`, `position`, `parent_shell`, `redirect_from`, `hide_core_menu`. See below. |
 | `capability_list_posts()` | Capability for viewing the list (trait default: `edit_{plural}` from `post_type_capability_type()`). |
 | `admin_list_strings()` | Translatable copy for bundled list partials (already translated; passed to templates as `$strings`). |
 | `admin_list_columns()` | Column id => header label for the custom list table. |
 | `list_column_cell()` | Per-column HTML (default: `title` links to the edit screen; other columns read the excerpt snapshot key matching the column id). |
+
+### `admin_list_menu_config()` keys
+
+| Key | Purpose |
+| --- | --- |
+| `page_slug` | Required. `admin.php?page=` slug for the custom list. |
+| `parent_slug` | `null` or omit for a **top-level** menu; otherwise submenu under this parent slug. |
+| `page_title` | `add_menu_page()` first argument; empty uses `post_type_plural`. |
+| `menu_title` | Sidebar label; empty uses `post_type_plural`. |
+| `icon` | Dashicon for a top-level list menu (default `dashicons-admin-post`). |
+| `position` | Menu position for top-level (default `26` in the controller). |
+| `parent_shell` | Optional `{ menu_title, page_title?, icon?, position? }` to register an empty top-level parent (plugin dashboard). |
+| `redirect_from` | Top-level slug that runs an early redirect; defaults to `parent_slug` when `parent_shell` is set. Use `false` to disable. |
+| `shell_redirect_page` | When set, the shell slug redirects here (`admin.php?page=`) instead of the custom list. |
+| `hide_core_menu` | When `true` (default), hides `edit.php?post_type=…` and redirects `load-edit.php`. |
+| `show_search` | When `false`, skips the bundled `search.php` partial on the custom list page (default `true`). |
+| `collapse_top_level_submenu` | When `true` (default), removes the duplicate top-level submenu so a lone menu row shows. Set `false` when other post types use this `page_slug` as `show_in_menu`; PTK registers the top-level list at `admin_menu` priority 9 and normalizes submenu order at 100 so the custom list appears before CPT children. |
+
+Override `admin_list_back_url()` for the list header back button URL; empty hides it. Label comes from `admin_list_strings()['back_to_dashboard']`.
+
+Legacy alias: `parent_menu` in the array is accepted as `parent_shell`.
+
+Example (submenu under a plugin dashboard):
+
+```php
+public static function admin_list_menu_config(): array {
+	return array(
+		'page_slug'    => 'my-plugin-items',
+		'parent_slug'  => 'my-plugin',
+		'menu_title'   => __( 'All items', 'my-plugin' ),
+		'parent_shell' => array(
+			'page_title' => __( 'My Plugin', 'my-plugin' ),
+			'menu_title' => 'My Plugin',
+			'icon'       => 'dashicons-admin-generic',
+			'position'   => 80,
+		),
+	);
+}
+```
 
 In your plugin `class-constants.php`, implement the interface and `use Default_Entity_Constants`. Override `admin_list_strings()`, columns, or `list_column_cell()` with **literal** text domains in every `__()` call (e.g. `'acme-books'`). When a column id differs from its snapshot key, override protected `admin_list_column_snapshot_key_overrides()` in the constants class. Package defaults use `'codesoup-post-type-kit'`. Bundled templates never call `__()` — all i18n stays in the constants class.
 
@@ -37,29 +73,17 @@ final class Constants implements Entity_Constants_Interface {
 		return Admin_List_Mode::CUSTOM;
 	}
 
-	public static function admin_list_page_slug(): string {
-		return 'acme-books-list';
+	public static function admin_list_menu_config(): array {
+		return array(
+			'page_slug'   => 'acme-books-list',
+			'parent_slug' => 'options-general.php',
+			'menu_title'  => __( 'Books', 'acme-books' ),
+		);
 	}
-
-	public static function admin_list_menu_parent_slug(): ?string {
-		return 'options-general.php';
-	}
-
-	public static function admin_list_menu_title(): string {
-		return 'Books';
-	}
-
-	public static function admin_list_hide_wordpress_menu(): bool {
-		return true;
-	}
-
-	// …searchable_meta_map(), list_snapshot_keys(), get_labels()…
 }
 ```
 
-Register the post type with `show_in_menu` pointing at the same parent when using a submenu, so edit screens highlight the correct menu entry.
-
-## List table class
+## List table
 
 Extend `Abstract_Entity_Admin_List_Table`, pass your constants class to the parent constructor, and implement `get_query_args()` only. Column labels and cell HTML come from the constants class (`admin_list_columns()`, `list_column_cell()`). Use `Abstract_Entity_Repository::find_for_list()` in `get_query_args()` when loading entities from excerpt snapshots.
 
@@ -81,46 +105,29 @@ final class Book_List_Table extends Abstract_Entity_Admin_List_Table {
 }
 ```
 
-## Wiring in Admin
-
 Override `Abstract_Entity_Admin::create_admin_list_table()` to return your list table when mode is `CUSTOM`. `register_hooks()` registers menu, redirect, and menu-highlight filters automatically.
 
-```php
-protected function create_admin_list_table(): ?Abstract_Entity_Admin_List_Table {
-	if ( Admin_List_Mode::CUSTOM !== Constants::admin_list_mode() ) {
-		return null;
-	}
-	return new Book_List_Table( $this->plugin );
-}
-```
+## Templates
 
-## Templates and overrides
-
-Default partials live in the package at `templates/admin-list/`:
+Bundled under `codesoup/post-type-kit/templates/admin-list/`:
 
 - `page-header.php`, `search.php`, `table.php`, `table-headers.php`, `table-row.php`, `pagination.php`, `page-footer.php`
 
-Partials expect **already-translated** strings in `$strings` (from `admin_list_strings()`), not a text domain local. Copy only the partials you need to change.
-
-**Partial override paths** (first readable file wins; no vendor copy):
+Override resolution order:
 
 1. `{your-plugin}/templates/admin-list/{template}.php` — e.g. override `page-header.php` alone.
-2. Package templates under `vendor/codesoup/post-type-kit/templates/admin-list/` (Composer install path).
-
-| Filter | Arguments | Purpose |
-| --- | --- | --- |
-| `post_type_kit_admin_list_template_paths` | `$paths`, `$template` | Reorder or add template directories. |
-| `post_type_kit_admin_list_template_file` | `$file`, `$template` | Adjust resolved file path. |
-| `post_type_kit_admin_list_render_template` | `$override`, `$template`, `$args`, `$file` | Return HTML string to replace a partial. |
-| `post_type_kit_admin_list_posts_per_page` | `$per_page`, `$post_type` | Rows per page (default 20). |
+2. Package templates.
 
 Inject a custom renderer by passing `Admin_List_Template_Renderer_Interface` into the list table constructor (for tests or full replacement).
 
-## Behaviour summary
+## What Post Type Kit registers for you
 
-When mode is `CUSTOM` and a list table is provided:
+When `admin_list_mode()` is `CUSTOM` and `page_slug` is set:
 
-1. Registers an admin menu page (top-level or submenu) requiring `capability_list_posts()`.
-2. Optionally removes the core CPT list menu and redirects `edit.php?post_type=…` to the custom page.
-3. Renders the list via your `Abstract_Entity_Admin_List_Table` subclass.
-4. Highlights the custom menu item on post edit screens when a submenu parent is configured.
+1. Optional empty parent menu from `parent_shell`.
+2. Custom list page (top-level or submenu) requiring `capability_list_posts()`, with your `icon` / `position` when applicable.
+3. For a **submenu** list, `show_in_menu` on the CPT points at `page_slug`; for a **top-level** list it stays `false` so WordPress does not add `edit.php?post_type=…` under the custom page.
+4. Optionally removes the core CPT list menu and redirects `edit.php?post_type=…` to the custom page.
+5. Optional early redirect from `redirect_from` (or parent slug when `parent_shell` is used).
+6. `parent_file` / `submenu_file` filters so post list, edit, and new screens highlight the custom menu (top-level uses `page_slug` as the parent).
+7. Renders the list via your `Abstract_Entity_Admin_List_Table` subclass.

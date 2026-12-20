@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CodeSoup\PostTypeKit\Admin;
 
+use CodeSoup\PostTypeKit\Abstract_Entity;
 use CodeSoup\PostTypeKit\Contracts\Admin_List_Template_Renderer_Interface;
 use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
 use CodeSoup\PostTypeKit\Contracts\Plugin_Context_Interface;
@@ -52,17 +53,19 @@ abstract class Abstract_Entity_Admin_List_Table {
 			array(
 				'page_title'  => $labels['post_type_plural'],
 				'add_new_url' => admin_url( 'post-new.php?post_type=' . $this->get_post_type() ),
-				'back_url'    => admin_url(),
+				'back_url'    => $this->constants_class::admin_list_back_url(),
 				'strings'     => $strings,
 			)
 		);
 
-		$this->load_template(
-			'search',
-			array(
-				'placeholder' => $strings['search_placeholder'] ?? '',
-			)
-		);
+		if ( $this->constants_class::admin_list_show_search() ) {
+			$this->load_template(
+				'search',
+				array(
+					'placeholder' => $strings['search_placeholder'] ?? '',
+				)
+			);
+		}
 
 		echo '<div class="post-type-kit-admin-list-table-container">';
 		if ( $query->have_posts() ) {
@@ -102,7 +105,7 @@ abstract class Abstract_Entity_Admin_List_Table {
 	}
 
 	public function render_table_row( \WP_Post $post ): void {
-		$snapshot = $this->decode_list_snapshot( $post );
+		$snapshot = Abstract_Entity::decode_list_snapshot_or_empty( $post );
 		$columns  = $this->constants_class::admin_list_columns();
 		$data     = array();
 
@@ -132,7 +135,9 @@ abstract class Abstract_Entity_Admin_List_Table {
 	}
 
 	protected function get_page_slug(): string {
-		return $this->constants_class::admin_list_page_slug();
+		$config = $this->constants_class::admin_list_menu_config();
+
+		return is_string( $config['page_slug'] ?? null ) ? $config['page_slug'] : '';
 	}
 
 	protected function get_posts_per_page(): int {
@@ -152,16 +157,4 @@ abstract class Abstract_Entity_Admin_List_Table {
 		return isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
 	}
 
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected function decode_list_snapshot( \WP_Post $post ): array {
-		$raw = (string) $post->post_excerpt;
-		if ( '' === $raw ) {
-			return array();
-		}
-
-		$decoded = json_decode( $raw, true );
-		return is_array( $decoded ) ? $decoded : array();
-	}
 }

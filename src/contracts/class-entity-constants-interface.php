@@ -54,24 +54,29 @@ interface Entity_Constants_Interface {
 	public static function admin_list_mode(): string;
 
 	/**
-	 * Custom list page slug (admin.php?page=…). Required when mode is CUSTOM.
+	 * Custom list menu registration when mode is CUSTOM.
+	 *
+	 * Keys: page_slug (required), parent_slug (null = top-level), page_title, menu_title, icon,
+	 * position, parent_shell ({ menu_title, page_title?, icon?, position? }), redirect_from (false
+	 * disables shell redirect), shell_redirect_page (admin.php?page= slug; default redirects to the
+	 * custom list), hide_core_menu (default true), show_search (default true),
+	 * collapse_top_level_submenu (default true; set false when other CPTs use this page slug as
+	 * show_in_menu parent). Empty strings fall
+	 * back to labels from {@see get_labels()}.
+	 *
+	 * @return array<string, mixed>
 	 */
-	public static function admin_list_page_slug(): string;
+	public static function admin_list_menu_config(): array;
 
 	/**
-	 * Parent slug for a submenu entry, or null for a top-level admin page.
+	 * Whether the bundled custom list UI includes the search partial.
 	 */
-	public static function admin_list_menu_parent_slug(): ?string;
+	public static function admin_list_show_search(): bool;
 
 	/**
-	 * Menu label for the custom list page; empty string uses post_type_plural.
+	 * URL for the custom list header back link; empty string hides the control.
 	 */
-	public static function admin_list_menu_title(): string;
-
-	/**
-	 * When true (default), hide the core CPT list menu while custom list is enabled.
-	 */
-	public static function admin_list_hide_wordpress_menu(): bool;
+	public static function admin_list_back_url(): string;
 
 	/**
 	 * Map of post meta keys to document field keys used for WP_Query filters.
@@ -129,4 +134,9 @@ interface Entity_Constants_Interface {
 	 * Render one list table cell. Snapshot is decoded post_excerpt JSON (may be empty).
 	 */
 	public static function list_column_cell( string $column_id, \WP_Post $post, array $snapshot ): string;
+
+	/**
+	 * Register the custom post type (hook on {@see init}).
+	 */
+	public static function register_post_type(): void;
 }

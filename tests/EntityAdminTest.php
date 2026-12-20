@@ -60,7 +60,13 @@ final class EntityAdminTest extends TestCase {
 
 			protected function get_metabox_schema(): array {
 				return array(
-					'title' => array( 'type' => 'text' ),
+					'title' => array(
+						'type'       => 'text',
+						'label'      => 'Title',
+						'validation' => array(
+							'required' => true,
+						),
+					),
 				);
 			}
 

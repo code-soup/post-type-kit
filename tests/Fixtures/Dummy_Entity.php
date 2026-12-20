@@ -41,7 +41,4 @@ final class Dummy_Entity extends Abstract_Entity {
 	public function get_searchable_meta(): array {
 		return array();
 	}
-
-	public function validate_domain(): void {
-	}
 }
