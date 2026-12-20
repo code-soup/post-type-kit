@@ -13,7 +13,8 @@ if ( $total_pages < 2 ) {
 	return;
 }
 
-$text_domain = $text_domain ?? 'post-type-kit';
+$strings           = is_array( $strings ?? null ) ? $strings : array();
+$pagination_format = (string) ( $strings['pagination_page_of'] ?? 'Page %1$s of %2$s' );
 ?>
 <div class="post-type-kit-admin-list-pagination tablenav">
 	<div class="tablenav-pages">
@@ -21,7 +22,7 @@ $text_domain = $text_domain ?? 'post-type-kit';
 			<?php
 			printf(
 				/* translators: 1: current page, 2: total pages */
-				esc_html__( 'Page %1$s of %2$s', $text_domain ),
+				esc_html( $pagination_format ),
 				(int) $current_page,
 				(int) $total_pages
 			);

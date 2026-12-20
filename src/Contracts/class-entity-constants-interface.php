@@ -15,7 +15,9 @@ defined( 'ABSPATH' ) || exit;
  * Implement on a constants class per custom post type.
  *
  * Implementing classes should also define POST_TYPE and SCHEMA_VERSION class constants.
- * Use {@see \CodeSoup\PostTypeKit\Traits\Default_Admin_List_Constants} for the default core list screen.
+ * Extend {@see \CodeSoup\PostTypeKit\Abstract_Entity_Constants} or use
+ * {@see \CodeSoup\PostTypeKit\Traits\Default_Admin_List_Constants} and
+ * {@see \CodeSoup\PostTypeKit\Traits\Default_Entity_Constants} for defaults.
  */
 interface Entity_Constants_Interface {
 
@@ -74,4 +76,35 @@ interface Entity_Constants_Interface {
 	 * @return array<string, string> Must include post_type_singular and post_type_plural.
 	 */
 	public static function get_labels(): array;
+
+	/**
+	 * Translatable strings for the custom admin list UI (return values already translated).
+	 *
+	 * Keys include back_to_dashboard, add_new, pagination_page_of, search_placeholder,
+	 * no_results, and access_denied.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function admin_list_strings(): array;
+
+	/**
+	 * Admin list table columns as column id => header label (already translated).
+	 *
+	 * @return array<string, string>
+	 */
+	public static function admin_list_columns(): array;
+
+	/**
+	 * Map list column ids to excerpt snapshot keys for primitive cell rendering.
+	 *
+	 * Omit a column id when {@see list_column_cell()} handles it instead.
+	 *
+	 * @return array<string, string> Column id => snapshot document key.
+	 */
+	public static function admin_list_column_snapshot_map(): array;
+
+	/**
+	 * Render one list table cell. Snapshot is decoded post_excerpt JSON (may be empty).
+	 */
+	public static function list_column_cell( string $column_id, \WP_Post $post, array $snapshot ): string;
 }

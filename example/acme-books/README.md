@@ -12,7 +12,7 @@ Each `includes/<post_type>/` folder uses the same filenames (`acme_book` shown):
 
 | File | What it does |
 |------|----------------|
-| [`Constants.php`](includes/acme_book/Constants.php) | `POST_TYPE` and labels for `register_post_type()`. Excerpt list keys. `post_meta` keys for `meta_query`. |
+| [`class-constants.php`](includes/acme_book/class-constants.php) | `POST_TYPE`, `TEXT_DOMAIN`, labels for `register_post_type()`. Excerpt list keys. `post_meta` keys for `meta_query`. List UI strings/columns when using a custom admin list. |
 | [`Entity.php`](includes/acme_book/Entity.php) | `WP_Post` wrapper. Reads and writes `post_content` JSON; `to_list_snapshot()` is the excerpt list JSON. |
 | [`Admin.php`](includes/acme_book/Admin.php) | `add_meta_boxes_{post_type}`, `wp_insert_post_data`, and `save_post_{post_type}`. `metabox/schema.php` is the custom fields. |
 | [`Repository.php`](includes/acme_book/Repository.php) | `WP_Query` wrapper. `get_post()` by ID, paginated lists, `wp_insert_post()` / `wp_update_post()`, `wp_delete_post()`. |

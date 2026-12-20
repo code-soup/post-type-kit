@@ -54,7 +54,10 @@ final class AdminListTemplateRendererTest extends TestCase {
 				'page_title'  => 'Books',
 				'add_new_url' => 'http://example.com/new',
 				'back_url'    => 'http://example.com/',
-				'text_domain' => 'post-type-kit-test',
+				'strings'     => array(
+					'back_to_dashboard' => '← Dashboard',
+					'add_new'           => 'Add New',
+				),
 			)
 		);
 		$output = (string) ob_get_clean();
