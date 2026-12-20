@@ -13,7 +13,6 @@ use Brain\Monkey;
 use Brain\Monkey\Functions;
 use CodeSoup\PostTypeKit\Abstract_Entity;
 use CodeSoup\PostTypeKit\Abstract_Entity_Admin;
-use CodeSoup\PostTypeKit\Support\Simple_Hook_Registrar;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Book_Constants;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Book_Entity;
 use CodeSoup\PostTypeKit\Tests\Support\Test_Plugin_Context;
@@ -46,7 +45,7 @@ final class EntityAdminTest extends TestCase {
 		Functions\when( 'remove_query_arg' )->returnArg( 1 );
 		Functions\when( 'add_filter' )->returnArg();
 
-		$this->admin = new class( new Simple_Hook_Registrar(), new Test_Plugin_Context( dirname( __DIR__ ) ) ) extends Abstract_Entity_Admin {
+		$this->admin = new class( new Test_Plugin_Context( dirname( __DIR__ ) ) ) extends Abstract_Entity_Admin {
 			protected function get_entity_name(): string {
 				return 'book';
 			}

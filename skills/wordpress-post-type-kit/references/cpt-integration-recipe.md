@@ -54,10 +54,10 @@ When using **codesoup/metabox-schema**, add `includes/book/metabox/schema.php` (
 
 Requires **codesoup/metabox-schema**. Extend `Abstract_Entity_Admin`:
 
-- Inject `Hook_Registrar_Interface` + `Plugin_Context_Interface`.
+- Inject `Plugin_Context_Interface` into `Abstract_Entity_Admin` (`new Book_Admin( $plugin )`).
 - `get_metabox_schema()` — return the schema array from step 4.
 - `build_entity_from_validated()` — `Book::from_array( $validated, [ 'post_id' => (int) ( $postarr['ID'] ?? 0 ) ] )`.
-- Call `register_hooks()` during admin bootstrap; call `$hooks->register()` globally.
+- Call `register_hooks()` from your service provider (uses WordPress `add_action` / `add_filter` inside the package).
 
 Edit-screen rendering uses `MetaboxSchema\Renderer`; field sanitization and validation on save use `MetaboxSchema\Validator` (already wired in the abstract admin).
 
@@ -73,9 +73,9 @@ Extend `Abstract_Entity_Repository`:
 
 ## 7. Service provider
 
-Implement `Hook_Registrar_Interface` registration in a provider:
+In your service provider:
 
-- Register CPT, admin hooks, REST routes.
+- `add_action( 'init', … )` to register the CPT; call each admin's `register_hooks()`.
 - REST controllers and queue processors depend on **repository + entity**, not raw JSON in `post_content`.
 
 ## 8. options vs Post Type Kit CPT

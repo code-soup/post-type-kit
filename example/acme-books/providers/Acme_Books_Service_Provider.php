@@ -16,23 +16,19 @@ use AcmeBooks\AcmeBook\Admin as Book_Admin;
 use AcmeBooks\AcmeBook\Constants as Book_Constants;
 use AcmeBooks\AcmeReview\Admin as Review_Admin;
 use AcmeBooks\AcmeReview\Constants as Review_Constants;
-use CodeSoup\PostTypeKit\Contracts\Hook_Registrar_Interface;
-use CodeSoup\PostTypeKit\Contracts\Plugin_Context_Interface;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Acme_Books_Service_Provider {
 
 	public function __construct(
-		private Hook_Registrar_Interface $hooks,
-		private Plugin_Context_Interface $plugin,
 		private Book_Admin $book_admin,
 		private Author_Admin $author_admin,
 		private Review_Admin $review_admin
 	) {}
 
 	public function register(): void {
-		$this->hooks->add_action( 'init', array( $this, 'register_post_types' ) );
+		add_action( 'init', array( $this, 'register_post_types' ) );
 		$this->book_admin->register_hooks();
 		$this->author_admin->register_hooks();
 		$this->review_admin->register_hooks();

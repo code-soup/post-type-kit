@@ -9,9 +9,6 @@ declare( strict_types=1 );
 
 namespace CodeSoup\PostTypeKit\Admin;
 
-use CodeSoup\PostTypeKit\Contracts\Hook_Registrar_Interface;
-use CodeSoup\PostTypeKit\Contracts\Plugin_Context_Interface;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -27,8 +24,6 @@ final class Entity_Admin_List_Controller {
 	private string $constants_class;
 
 	public function __construct(
-		private Hook_Registrar_Interface $hooks,
-		private Plugin_Context_Interface $plugin,
 		string $constants_class,
 		private Abstract_Entity_Admin_List_Table $list_table,
 		?Admin_List_Config $config = null,
@@ -46,16 +41,16 @@ final class Entity_Admin_List_Controller {
 			return;
 		}
 
-		$this->hooks->add_action( 'admin_menu', array( $this, 'register_admin_menu' ), 20 );
-		$this->hooks->add_action( 'load-edit.php', array( $this, 'redirect_core_list_screen' ) );
+		add_action( 'admin_menu', array( $this, 'register_admin_menu' ), 20 );
+		add_action( 'load-edit.php', array( $this, 'redirect_core_list_screen' ) );
 
 		if ( $this->config->hide_wordpress_list_menu ) {
-			$this->hooks->add_action( 'admin_menu', array( $this, 'hide_core_list_menu' ), 999 );
+			add_action( 'admin_menu', array( $this, 'hide_core_list_menu' ), 999 );
 		}
 
 		if ( ! $this->config->is_top_level_menu() ) {
-			$this->hooks->add_filter( 'parent_file', array( $this, 'filter_parent_file' ) );
-			$this->hooks->add_filter( 'submenu_file', array( $this, 'filter_submenu_file' ), 10, 2 );
+			add_filter( 'parent_file', array( $this, 'filter_parent_file' ) );
+			add_filter( 'submenu_file', array( $this, 'filter_submenu_file' ), 10, 2 );
 		}
 	}
 

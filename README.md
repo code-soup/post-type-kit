@@ -129,7 +129,7 @@ Every `includes/<post_type>/` folder uses the same WordPress-style filenames (`a
 
 ## Hooks and context
 
-- `Hook_Registrar_Interface` queues actions and filters. `Support\Simple_Hook_Registrar` is the default implementation. It attaches everything to WordPress when you call `register()` once during plugin bootstrap.
+- `Abstract_Entity_Admin::register_hooks()` and `Entity_Admin_List_Controller::register_hooks()` call WordPress `add_action` / `add_filter` directly. Host plugins wire bootstrap the same way (see `example/acme-books/acme-books.php`); use your own deferred registrar only if you need one.
 - `Plugin_Context_Interface` gives the Admin class your plugin's base path (`get_plugin_base_path()`) and text domain (`get_text_domain()`).
 
 ## Reference
@@ -139,12 +139,9 @@ Namespace: `CodeSoup\PostTypeKit` (Composer classmap autoload under `src/`, Word
 - `Abstract_Entity`
 - `Abstract_Entity_Repository`
 - `Abstract_Entity_Admin` (requires Metabox Schema)
-- `Admin\Abstract_Entity_Admin_List_Table`, `Admin\Entity_Admin_List_Controller` ([admin list UI](docs/admin-list-ui.md))
-- `Contracts\Entity_Constants_Interface`
-- `Traits\Default_Entity_Constants` (WordPress core list defaults, list copy, columns, cell rendering)
-- `Contracts\Hook_Registrar_Interface`
-- `Contracts\Plugin_Context_Interface`
-- `Support\Simple_Hook_Registrar`
+- `Admin\Abstract_Entity_Admin_List_Table`, `Admin\Entity_Admin_List_Controller` ([admin list UI](docs/admin-list-ui.md)) — classes under `src/admin/`
+- `Contracts\Entity_Constants_Interface`, `Contracts\Plugin_Context_Interface` — under `src/contracts/`
+- `Traits\Default_Entity_Constants` (WordPress core list defaults, list copy, columns, cell rendering) — under `src/traits/`
 Site-wide settings tabs belong in [codesoup/options](https://github.com/code-soup/options), not in Post Type Kit's post JSON.
 
 ## Development

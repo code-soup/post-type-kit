@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CodeSoup\PostTypeKit\Tests\Admin;
 
+use Brain\Monkey;
+use Brain\Monkey\Functions;
 use CodeSoup\PostTypeKit\Abstract_Entity;
 use CodeSoup\PostTypeKit\Abstract_Entity_Admin;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Dummy_Entity;
 use CodeSoup\PostTypeKit\Admin\Abstract_Entity_Admin_List_Table;
-use CodeSoup\PostTypeKit\Admin\Admin_List_Mode;
-use CodeSoup\PostTypeKit\Support\Simple_Hook_Registrar;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Book_Admin_List_Table;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Custom_List_Book_Constants;
 use CodeSoup\PostTypeKit\Tests\Support\Test_Plugin_Context;
@@ -22,11 +22,22 @@ use PHPUnit\Framework\TestCase;
 
 final class EntityAdminCustomListHooksTest extends TestCase {
 
+	protected function setUp(): void {
+		parent::setUp();
+		Monkey\setUp();
+		Functions\expect( 'add_action' )->atLeast()->once();
+		Functions\expect( 'add_filter' )->atLeast()->once();
+	}
+
+	protected function tearDown(): void {
+		Monkey\tearDown();
+		parent::tearDown();
+	}
+
 	public function test_registers_list_controller_when_table_provided(): void {
-		$hooks  = new Simple_Hook_Registrar();
 		$plugin = new Test_Plugin_Context( dirname( __DIR__, 2 ) );
 
-		$admin = new class( $hooks, $plugin ) extends Abstract_Entity_Admin {
+		$admin = new class( $plugin ) extends Abstract_Entity_Admin {
 			protected function get_entity_name(): string {
 				return 'book';
 			}
@@ -54,6 +65,6 @@ final class EntityAdminCustomListHooksTest extends TestCase {
 		};
 
 		$admin->register_hooks();
-		$this->assertTrue( true );
+		$this->addToAssertionCount( 1 );
 	}
 }

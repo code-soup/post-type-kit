@@ -12,9 +12,7 @@ namespace CodeSoup\PostTypeKit\Tests\Admin;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use CodeSoup\PostTypeKit\Admin\Admin_List_Config;
-use CodeSoup\PostTypeKit\Admin\Admin_List_Mode;
 use CodeSoup\PostTypeKit\Admin\Entity_Admin_List_Controller;
-use CodeSoup\PostTypeKit\Support\Simple_Hook_Registrar;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Book_Admin_List_Table;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Book_Constants;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Custom_List_Book_Constants;
@@ -47,9 +45,8 @@ final class EntityAdminListControllerTest extends TestCase {
 	): Entity_Admin_List_Controller {
 		$plugin = new Test_Plugin_Context( $this->plugin_root );
 		$table  = new Book_Admin_List_Table( $plugin );
-		$hooks  = new Simple_Hook_Registrar();
 
-		return new Entity_Admin_List_Controller( $hooks, $plugin, $constants_class, $table );
+		return new Entity_Admin_List_Controller( $constants_class, $table );
 	}
 
 	public function test_register_skips_for_wordpress_mode(): void {
@@ -89,9 +86,8 @@ final class EntityAdminListControllerTest extends TestCase {
 
 		$plugin     = new Test_Plugin_Context( $this->plugin_root );
 		$table      = new Book_Admin_List_Table( $plugin );
-		$hooks      = new Simple_Hook_Registrar();
 		$config     = Admin_List_Config::from_constants_class( $constants::class );
-		$controller = new Entity_Admin_List_Controller( $hooks, $plugin, $constants::class, $table, $config );
+		$controller = new Entity_Admin_List_Controller( $constants::class, $table, $config );
 		$controller->register_admin_menu();
 		$this->addToAssertionCount( 1 );
 	}
@@ -118,37 +114,23 @@ final class EntityAdminListControllerTest extends TestCase {
 		Functions\expect( 'wp_die' )->once()->andThrow( new \RuntimeException( 'wp_die' ) );
 
 		$controller = $this->make_controller();
+
 		$this->expectException( \RuntimeException::class );
 		$controller->render_list_page();
 	}
 
-	public function test_redirect_core_list_when_screen_matches(): void {
-		$screen            = new WP_Screen();
-		$screen->id        = 'edit-acme_book';
+	public function test_redirect_skips_wrong_screen(): void {
+		$screen     = new WP_Screen();
+		$screen->id = 'edit-post';
 		Functions\when( 'get_current_screen' )->justReturn( $screen );
-		Functions\when( 'current_user_can' )->justReturn( true );
 
-		$redirected = false;
-		Functions\when( 'wp_safe_redirect' )->alias(
-			static function ( $url ) use ( &$redirected ) {
-				$redirected = $url;
-				throw new \RuntimeException( 'redirect' );
-			}
-		);
-
-		$controller = $this->make_controller();
-		try {
-			$controller->redirect_core_list_screen();
-		} catch ( \RuntimeException $e ) {
-			$this->assertSame( 'redirect', $e->getMessage() );
-		}
-
-		$this->assertNotFalse( $redirected );
+		$this->make_controller()->redirect_core_list_screen();
+		$this->addToAssertionCount( 1 );
 	}
 
-	public function test_redirect_skips_when_user_lacks_list_capability(): void {
-		$screen            = new WP_Screen();
-		$screen->id        = 'edit-acme_book';
+	public function test_redirect_skips_without_cap(): void {
+		$screen     = new WP_Screen();
+		$screen->id = 'edit-acme_book';
 		Functions\when( 'get_current_screen' )->justReturn( $screen );
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\expect( 'wp_safe_redirect' )->never();
@@ -157,16 +139,19 @@ final class EntityAdminListControllerTest extends TestCase {
 		$this->addToAssertionCount( 1 );
 	}
 
-	public function test_redirect_ignored_for_other_screens(): void {
-		Functions\when( 'get_current_screen' )->justReturn( null );
-		Functions\expect( 'wp_safe_redirect' )->never();
+	public function test_redirect_when_capable(): void {
+		$screen     = new WP_Screen();
+		$screen->id = 'edit-acme_book';
+		Functions\when( 'get_current_screen' )->justReturn( $screen );
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\expect( 'wp_safe_redirect' )->once();
+		Functions\expect( 'exit' )->once()->andThrow( new \RuntimeException( 'exit' ) );
 
-		$controller = $this->make_controller();
-		$controller->redirect_core_list_screen();
-		$this->addToAssertionCount( 1 );
+		$this->expectException( \RuntimeException::class );
+		$this->make_controller()->redirect_core_list_screen();
 	}
 
-	public function test_filter_menus_leave_defaults_when_not_on_post_screen(): void {
+	public function test_filter_parent_file_skips_other_post_types(): void {
 		$screen            = new WP_Screen();
 		$screen->post_type = 'page';
 		Functions\when( 'get_current_screen' )->justReturn( $screen );
@@ -186,10 +171,9 @@ final class EntityAdminListControllerTest extends TestCase {
 			}
 		};
 
-		$hooks  = new Simple_Hook_Registrar();
 		$plugin = new Test_Plugin_Context( $this->plugin_root );
 		$table  = new Book_Admin_List_Table( $plugin );
-		$ctrl   = new Entity_Admin_List_Controller( $hooks, $plugin, $constants::class, $table );
+		$ctrl   = new Entity_Admin_List_Controller( $constants::class, $table );
 		$ctrl->register_hooks();
 		$this->addToAssertionCount( 1 );
 	}
@@ -225,8 +209,6 @@ final class EntityAdminListControllerTest extends TestCase {
 		};
 
 		$controller = new Entity_Admin_List_Controller(
-			new Simple_Hook_Registrar(),
-			$plugin,
 			Custom_List_Book_Constants::class,
 			$table
 		);
@@ -246,19 +228,21 @@ final class EntityAdminListControllerTest extends TestCase {
 			}
 		};
 
-		$hooks  = new Simple_Hook_Registrar();
+		$hide_registered = false;
+		Functions\when( 'add_action' )->alias(
+			static function ( string $hook, $callback, int $priority = 10 ) use ( &$hide_registered ): void {
+				if ( 'admin_menu' === $hook && 999 === $priority && is_array( $callback ) && 'hide_core_list_menu' === ( $callback[1] ?? '' ) ) {
+					$hide_registered = true;
+				}
+			}
+		);
+
 		$plugin = new Test_Plugin_Context( $this->plugin_root );
 		$table  = new Book_Admin_List_Table( $plugin );
-		$ctrl   = new Entity_Admin_List_Controller( $hooks, $plugin, $constants::class, $table );
+		$ctrl   = new Entity_Admin_List_Controller( $constants::class, $table );
 		$ctrl->register_hooks();
 
-		$queue = $this->get_hook_queue( $hooks );
-		$hide = array_filter(
-			$queue,
-			static fn( array $item ): bool => is_array( $item['callback'] )
-				&& 'hide_core_list_menu' === ( $item['callback'][1] ?? '' )
-		);
-		$this->assertSame( array(), array_values( $hide ) );
+		$this->assertFalse( $hide_registered );
 	}
 
 	public function test_register_hooks_top_level_skips_submenu_highlight_filters(): void {
@@ -268,41 +252,27 @@ final class EntityAdminListControllerTest extends TestCase {
 			}
 		};
 
-		$hooks  = new Simple_Hook_Registrar();
+		$filters = array();
+		Functions\when( 'add_filter' )->alias(
+			static function ( string $hook ) use ( &$filters ): void {
+				$filters[] = $hook;
+			}
+		);
+
 		$plugin = new Test_Plugin_Context( $this->plugin_root );
 		$table  = new Book_Admin_List_Table( $plugin );
-		$ctrl   = new Entity_Admin_List_Controller( $hooks, $plugin, $constants::class, $table );
+		$ctrl   = new Entity_Admin_List_Controller( $constants::class, $table );
 		$ctrl->register_hooks();
 
-		$queue   = $this->get_hook_queue( $hooks );
-		$filters = array_column( $queue, 'hook' );
 		$this->assertNotContains( 'parent_file', $filters );
 		$this->assertNotContains( 'submenu_file', $filters );
 	}
 
-	/**
-	 * @return list<array<string, mixed>>
-	 */
-	private function get_hook_queue( Simple_Hook_Registrar $hooks ): array {
-		$prop = new \ReflectionProperty( Simple_Hook_Registrar::class, 'queue' );
-		$prop->setAccessible( true );
+	public function test_register_hooks_attaches_wordpress_hooks_on_custom_mode(): void {
+		Functions\expect( 'add_action' )->atLeast()->once();
+		Functions\expect( 'add_filter' )->atLeast()->once();
 
-		/** @var list<array<string, mixed>> */
-		return $prop->getValue( $hooks );
-	}
-
-	public function test_hooks_queue_on_custom_mode(): void {
-		$plugin     = new Test_Plugin_Context( $this->plugin_root );
-		$table      = new Book_Admin_List_Table( $plugin );
-		$hooks      = new Simple_Hook_Registrar();
-		$controller = new Entity_Admin_List_Controller(
-			$hooks,
-			$plugin,
-			Custom_List_Book_Constants::class,
-			$table
-		);
-		$controller->register_hooks();
-		$hooks->register();
-		$this->assertTrue( true );
+		$this->make_controller()->register_hooks();
+		$this->addToAssertionCount( 1 );
 	}
 }

@@ -65,4 +65,4 @@ For end-to-end stubs (fictional **book** CPT, `ExamplePlugin` / **Acme Books**),
 
 - **With metabox-schema:** keep **one** `metabox/schema.php` (or equivalent) as the custom fields definition schema for that post type; pass the same array to Renderer and Validator.
 - Use the **repository** in REST controllers and background processors; never duplicate persistence field mapping.
-- Register hooks through `Hook_Registrar_Interface` and call `register()` once during plugin bootstrap.
+- Call `register_hooks()` on each `Abstract_Entity_Admin` during bootstrap; the package uses WordPress `add_action` / `add_filter` directly (see `example/acme-books/`).

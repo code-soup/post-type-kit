@@ -141,9 +141,6 @@ namespace AcmeBooks\Book;
 
 use CodeSoup\PostTypeKit\Abstract_Entity;
 use CodeSoup\PostTypeKit\Abstract_Entity_Admin;
-use CodeSoup\PostTypeKit\Contracts\Hook_Registrar_Interface;
-use CodeSoup\PostTypeKit\Contracts\Plugin_Context_Interface;
-
 final class Book_Admin extends Abstract_Entity_Admin {
 
 	protected function get_entity_name(): string {
@@ -203,19 +200,15 @@ namespace AcmeBooks\Providers;
 
 use AcmeBooks\Book\Book_Admin;
 use AcmeBooks\Book\Constants;
-use CodeSoup\PostTypeKit\Contracts\Hook_Registrar_Interface;
-use CodeSoup\PostTypeKit\Contracts\Plugin_Context_Interface;
 
 final class Book_Service_Provider {
 
 	public function __construct(
-		private Hook_Registrar_Interface $hooks,
-		private Plugin_Context_Interface $plugin,
 		private Book_Admin $admin
 	) {}
 
 	public function register(): void {
-		$this->hooks->add_action( 'init', array( $this, 'register_post_type' ) );
+		add_action( 'init', array( $this, 'register_post_type' ) );
 		$this->admin->register_hooks();
 	}
 
@@ -238,13 +231,10 @@ final class Book_Service_Provider {
 ## Bootstrap
 
 ```php
-$hooks  = new \CodeSoup\PostTypeKit\Support\Simple_Hook_Registrar();
 $plugin = new \AcmeBooks\Core\Plugin_Context( __DIR__ );
-$admin  = new \AcmeBooks\Book\Book_Admin( $hooks, $plugin );
+$admin  = new \AcmeBooks\Book\Book_Admin( $plugin );
 
-( new \AcmeBooks\Providers\Book_Service_Provider( $hooks, $plugin, $admin ) )->register();
-
-$hooks->register();
+( new \AcmeBooks\Providers\Book_Service_Provider( $admin ) )->register();
 ```
 
 REST or CLI handlers receive `Book_Repository` and call `find_by_id()`, `find_for_list()`, or `save()` — not manual `json_decode` on `post_content`.

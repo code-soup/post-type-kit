@@ -13,7 +13,6 @@ use CodeSoup\PostTypeKit\Admin\Abstract_Entity_Admin_List_Table;
 use CodeSoup\PostTypeKit\Admin\Admin_List_Mode;
 use CodeSoup\PostTypeKit\Admin\Entity_Admin_List_Controller;
 use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
-use CodeSoup\PostTypeKit\Contracts\Hook_Registrar_Interface;
 use CodeSoup\PostTypeKit\Contracts\Plugin_Context_Interface;
 use CodeSoup\MetaboxSchema\Renderer;
 use CodeSoup\MetaboxSchema\Validator;
@@ -32,8 +31,6 @@ abstract class Abstract_Entity_Admin {
 
 	private const VALIDATION_QUERY_ARG = 'post_type_kit_validation_failed';
 
-	protected Hook_Registrar_Interface $hooks;
-
 	protected Plugin_Context_Interface $plugin;
 
 	protected Validator $validator;
@@ -41,12 +38,10 @@ abstract class Abstract_Entity_Admin {
 	protected Renderer $renderer;
 
 	public function __construct(
-		Hook_Registrar_Interface $hooks,
 		Plugin_Context_Interface $plugin,
 		?Validator $validator = null,
 		?Renderer $renderer = null
 	) {
-		$this->hooks     = $hooks;
 		$this->plugin    = $plugin;
 		$this->validator = $validator ?? new Validator();
 		$this->renderer  = $renderer ?? new Renderer();
@@ -87,16 +82,16 @@ abstract class Abstract_Entity_Admin {
 	public function register_hooks(): void {
 		$post_type = $this->get_post_type();
 
-		$this->hooks->add_action( 'add_meta_boxes_' . $post_type, array( $this, 'register_meta_boxes' ) );
-		$this->hooks->add_action( 'admin_notices', array( $this, 'display_admin_notices' ) );
-		$this->hooks->add_action( 'admin_head', array( $this, 'remove_help_tabs' ) );
-		$this->hooks->add_action( 'save_post_' . $post_type, array( $this, 'sync_searchable_meta_on_save' ), 10, 3 );
+		add_action( 'add_meta_boxes_' . $post_type, array( $this, 'register_meta_boxes' ) );
+		add_action( 'admin_notices', array( $this, 'display_admin_notices' ) );
+		add_action( 'admin_head', array( $this, 'remove_help_tabs' ) );
+		add_action( 'save_post_' . $post_type, array( $this, 'sync_searchable_meta_on_save' ), 10, 3 );
 
-		$this->hooks->add_filter( 'post_updated_messages', array( $this, 'customize_updated_messages' ) );
-		$this->hooks->add_filter( 'redirect_post_location', array( $this, 'redirect_after_validation_error' ), 10, 2 );
-		$this->hooks->add_filter( 'wp_insert_post_data', array( $this, 'validate_before_save' ), 10, 2 );
-		$this->hooks->add_filter( 'admin_body_class', array( $this, 'add_body_class' ) );
-		$this->hooks->add_filter( 'screen_options_show_screen', array( $this, 'hide_screen_options' ), 10, 2 );
+		add_filter( 'post_updated_messages', array( $this, 'customize_updated_messages' ) );
+		add_filter( 'redirect_post_location', array( $this, 'redirect_after_validation_error' ), 10, 2 );
+		add_filter( 'wp_insert_post_data', array( $this, 'validate_before_save' ), 10, 2 );
+		add_filter( 'admin_body_class', array( $this, 'add_body_class' ) );
+		add_filter( 'screen_options_show_screen', array( $this, 'hide_screen_options' ), 10, 2 );
 
 		$this->register_metabox_class_filter();
 		$this->register_additional_hooks();
@@ -124,19 +119,14 @@ abstract class Abstract_Entity_Admin {
 			return;
 		}
 
-		$controller = new Entity_Admin_List_Controller(
-			$this->hooks,
-			$this->plugin,
-			$constants,
-			$table
-		);
+		$controller = new Entity_Admin_List_Controller( $constants, $table );
 		$controller->register_hooks();
 	}
 
 	protected function register_metabox_class_filter(): void {
 		$post_type = $this->get_post_type();
 		$box_id    = $this->get_main_metabox_id();
-		$this->hooks->add_filter(
+		add_filter(
 			'postbox_classes_' . $post_type . '_' . $box_id,
 			array( $this, 'add_metabox_class' )
 		);
