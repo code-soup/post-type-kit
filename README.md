@@ -57,7 +57,7 @@ Add methods to your Entity as the plugin grows. Templates, REST handlers, WP-CLI
 
 Each post type needs a few small classes that fill in the abstract parts:
 
-- **Constants class** implementing `Entity_Constants_Interface` and using `Traits\Default_Entity_Constants`. It defines `POST_TYPE`, optionally `TEXT_DOMAIN` and `SCHEMA_VERSION`, `get_labels()`, `list_snapshot_keys()`, `searchable_meta_map()`, and — for custom list UIs — override `admin_list_strings()`, `admin_list_columns()`, or `list_column_cell()` when needed.
+- **Constants class** implementing `Entity_Constants_Interface` and using `Traits\Default_Entity_Constants`. It defines `POST_TYPE`, optionally `TEXT_DOMAIN` and `SCHEMA_VERSION`, `get_labels()`, `list_snapshot_keys()`, `searchable_meta_map()`, optional `post_type_args()` / `post_type_labels()` partials for `register_post_type()`, and — for custom list UIs — override `admin_list_strings()`, `admin_list_columns()`, or `list_column_cell()` when needed.
 - **Entity** extending `Abstract_Entity`. It implements `from_array()`, `set_data()`, `generate_title()`, `generate_slug()`, `to_list_snapshot()`, `get_searchable_meta()` and `validate_domain()`.
 - **Repository** extending `Abstract_Entity_Repository`. It declares the entity and constants classes.
 - **Admin** (optional) extending `Abstract_Entity_Admin`. It supplies the entity name, the metabox schema, and how to build an entity from validated input.
@@ -125,7 +125,7 @@ Every `includes/<post_type>/` folder uses the same WordPress-style filenames (`a
 
 `acme_author` and `acme_review` use the same filenames.
 
-[`Acme_Books_Service_Provider.php`](example/acme-books/providers/Acme_Books_Service_Provider.php) calls `register_post_type()` on `init` and `Admin::register_hooks()`.
+[`Acme_Books_Service_Provider.php`](example/acme-books/providers/Acme_Books_Service_Provider.php) calls `Post_Type::register()` for each CPT and `Admin::register_hooks()`.
 
 ## Hooks and context
 
@@ -136,6 +136,7 @@ Every `includes/<post_type>/` folder uses the same WordPress-style filenames (`a
 
 Namespace: `CodeSoup\PostTypeKit` (Composer classmap autoload under `src/`, WordPress-style `class-*.php` filenames).
 
+- `Post_Type` — register CPTs from a constants class (`register()`, `Constants::register_post_type()`)
 - `Abstract_Entity`
 - `Abstract_Entity_Repository`
 - `Abstract_Entity_Admin` (requires Metabox Schema)

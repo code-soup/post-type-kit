@@ -39,6 +39,7 @@ composer require codesoup/options
 | Admin save cycle | `CodeSoup\PostTypeKit\Abstract_Entity_Admin` (requires metabox-schema) |
 | Persistence | `CodeSoup\PostTypeKit\Abstract_Entity_Repository` |
 | Per-type config | `CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface` |
+| CPT registration | `CodeSoup\PostTypeKit\Post_Type` + `Traits\Default_Entity_Constants` |
 
 ## How to use
 

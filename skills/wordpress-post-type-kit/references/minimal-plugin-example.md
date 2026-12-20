@@ -208,22 +208,8 @@ final class Book_Service_Provider {
 	) {}
 
 	public function register(): void {
-		add_action( 'init', array( $this, 'register_post_type' ) );
+		\CodeSoup\PostTypeKit\Post_Type::register( Constants::class );
 		$this->admin->register_hooks();
-	}
-
-	public function register_post_type(): void {
-		$labels = Constants::get_labels();
-		register_post_type(
-			Constants::POST_TYPE,
-			array(
-				'label'        => $labels['post_type_plural'],
-				'public'       => false,
-				'show_ui'      => true,
-				'show_in_menu' => true,
-				'supports'     => array( 'title' ),
-			)
-		);
 	}
 }
 ```

@@ -34,6 +34,23 @@ if ( ! class_exists( 'WP_Error', false ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_parse_args' ) ) {
+	/**
+	 * @param array<string, mixed>|object $args
+	 * @param array<string, mixed>       $defaults
+	 * @return array<string, mixed>
+	 */
+	function wp_parse_args( $args, $defaults = array() ): array {
+		if ( is_object( $args ) ) {
+			$args = get_object_vars( $args );
+		}
+		if ( is_array( $args ) ) {
+			return array_merge( $defaults, $args );
+		}
+		return $defaults;
+	}
+}
+
 if ( ! class_exists( 'WP_Query', false ) ) {
 	class WP_Query {
 		public int $max_num_pages = 0;

@@ -16,6 +16,7 @@ use AcmeBooks\AcmeBook\Admin as Book_Admin;
 use AcmeBooks\AcmeBook\Constants as Book_Constants;
 use AcmeBooks\AcmeReview\Admin as Review_Admin;
 use AcmeBooks\AcmeReview\Constants as Review_Constants;
+use CodeSoup\PostTypeKit\Post_Type;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,35 +29,14 @@ final class Acme_Books_Service_Provider {
 	) {}
 
 	public function register(): void {
-		add_action( 'init', array( $this, 'register_post_types' ) );
+		$book_menu = 'edit.php?post_type=' . Book_Constants::POST_TYPE;
+
+		Post_Type::register( Book_Constants::class, array( 'show_in_menu' => true ) );
+		Post_Type::register( Author_Constants::class, array( 'show_in_menu' => $book_menu ) );
+		Post_Type::register( Review_Constants::class, array( 'show_in_menu' => $book_menu ) );
+
 		$this->book_admin->register_hooks();
 		$this->author_admin->register_hooks();
 		$this->review_admin->register_hooks();
-	}
-
-	public function register_post_types(): void {
-		$book_menu = 'edit.php?post_type=' . Book_Constants::POST_TYPE;
-
-		$this->register_one_post_type( Book_Constants::class, true );
-		$this->register_one_post_type( Author_Constants::class, $book_menu );
-		$this->register_one_post_type( Review_Constants::class, $book_menu );
-	}
-
-	/**
-	 * @param class-string<\CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface> $constants_class
-	 * @param bool|string $show_in_menu Top-level menu or parent slug.
-	 */
-	private function register_one_post_type( string $constants_class, bool|string $show_in_menu ): void {
-		$labels = $constants_class::get_labels();
-		register_post_type(
-			$constants_class::POST_TYPE,
-			array(
-				'label'        => $labels['post_type_plural'],
-				'public'       => false,
-				'show_ui'      => true,
-				'show_in_menu' => $show_in_menu,
-				'supports'     => array( 'title' ),
-			)
-		);
 	}
 }

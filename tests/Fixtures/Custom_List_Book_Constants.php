@@ -49,6 +49,14 @@ class Custom_List_Book_Constants implements Entity_Constants_Interface {
 		return Book_Constants::get_labels();
 	}
 
+	public static function post_type_args(): array {
+		return array();
+	}
+
+	public static function post_type_labels(): array {
+		return array();
+	}
+
 	public static function admin_list_strings(): array {
 		return Book_Constants::admin_list_strings();
 	}

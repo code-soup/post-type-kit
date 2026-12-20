@@ -30,11 +30,22 @@ Create `class-constants.php` implementing `Entity_Constants_Interface` and using
 - `searchable_meta_map()` — meta key → document field key.
 - `list_snapshot_keys()` — fields encoded to `post_excerpt`.
 - `get_labels()` — `post_type_singular`, `post_type_plural`.
+- Optional `post_type_args()` / `post_type_labels()` partials for `register_post_type()` (empty defaults on the trait).
 - `CAPABILITY_EDIT` and `CAPABILITY_LIST` on the interface (override when your CPT defines custom caps).
 - Inherited defaults: `admin_list_strings()`, `admin_list_columns()`, `list_column_cell()` (override keys or columns as needed).
 - Core `edit.php` list by default from the trait, or set `admin_list_mode()` to `CUSTOM` (see package `docs/admin-list-ui.md`).
 
-Register the post type on `init` from a service provider.
+Register the post type from your service provider (`Post_Type::register()` hooks `init`):
+
+```php
+use CodeSoup\PostTypeKit\Post_Type;
+
+Post_Type::register( Constants::class, array(
+	'show_in_menu' => true,
+) );
+
+// or Constants::register_post_type( array( 'menu_icon' => 'dashicons-book' ) );
+```
 
 ## 3. Concrete entity
 

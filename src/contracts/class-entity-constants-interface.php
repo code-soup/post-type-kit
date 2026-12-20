@@ -76,6 +76,20 @@ interface Entity_Constants_Interface {
 	public static function get_labels(): array;
 
 	/**
+	 * Partial {@see register_post_type()} args merged over package defaults.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function post_type_args(): array;
+
+	/**
+	 * Partial WordPress labels array merged over labels built from {@see get_labels()}.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function post_type_labels(): array;
+
+	/**
 	 * Translatable strings for the custom admin list UI (return values already translated).
 	 *
 	 * Keys include back_to_dashboard, add_new, pagination_page_of, search_placeholder,

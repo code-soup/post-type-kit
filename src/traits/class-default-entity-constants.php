@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CodeSoup\PostTypeKit\Traits;
 
 use CodeSoup\PostTypeKit\Admin\Admin_List_Mode;
+use CodeSoup\PostTypeKit\Post_Type;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,6 +20,27 @@ defined( 'ABSPATH' ) || exit;
  * Package-default admin list copy uses literal text domain in i18n calls.
  */
 trait Default_Entity_Constants {
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function post_type_args(): array {
+		return array();
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	public static function post_type_labels(): array {
+		return array();
+	}
+
+	/**
+	 * @param array<string, mixed> $overrides Partial register_post_type() args.
+	 */
+	public static function register_post_type( array $overrides = array() ): void {
+		Post_Type::register( static::class, $overrides );
+	}
 
 	public static function admin_list_mode(): string {
 		return Admin_List_Mode::WORDPRESS;

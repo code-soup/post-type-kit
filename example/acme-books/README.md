@@ -1,6 +1,6 @@
 # Acme Books example
 
-[`acme-books.php`](acme-books.php) boots the plugin. [`providers/Acme_Books_Service_Provider.php`](providers/Acme_Books_Service_Provider.php) calls `register_post_type()` on `init` for three CPTs. Copy the tree into a plugin that autoloads these classes and requires `codesoup/metabox-schema`.
+[`acme-books.php`](acme-books.php) boots the plugin. [`providers/Acme_Books_Service_Provider.php`](providers/Acme_Books_Service_Provider.php) calls `Post_Type::register()` for three CPTs. Copy the tree into a plugin that autoloads these classes and requires `codesoup/metabox-schema`.
 
 | Folder | Post type | `schema.php` custom fields |
 |--------|-----------|----------------------------|
