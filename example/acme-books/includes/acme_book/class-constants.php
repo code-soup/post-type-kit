@@ -10,15 +10,13 @@ declare( strict_types=1 );
 
 namespace AcmeBooks\AcmeBook;
 
-use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
-use CodeSoup\PostTypeKit\Traits\Default_Admin_List_Constants;
+use CodeSoup\PostTypeKit\Abstract_Entity_Constants;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Constants implements Entity_Constants_Interface {
+final class Constants extends Abstract_Entity_Constants {
 
-	use Default_Admin_List_Constants;
-
+	public const TEXT_DOMAIN    = 'acme-books';
 	public const POST_TYPE      = 'acme_book';
 	public const SCHEMA_VERSION = 1;
 
@@ -36,6 +34,20 @@ final class Constants implements Entity_Constants_Interface {
 		return array(
 			'post_type_singular' => __( 'Book', 'acme-books' ),
 			'post_type_plural'   => __( 'Books', 'acme-books' ),
+		);
+	}
+
+	public static function admin_list_columns(): array {
+		$columns = parent::admin_list_columns();
+		$columns['status'] = __( 'Status', 'acme-books' );
+
+		return $columns;
+	}
+
+	public static function admin_list_column_snapshot_map(): array {
+		return array(
+			'title'  => 'title',
+			'status' => 'status',
 		);
 	}
 }

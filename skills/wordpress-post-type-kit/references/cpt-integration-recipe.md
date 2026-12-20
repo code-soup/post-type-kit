@@ -22,15 +22,17 @@ Declare a VCS repository for metabox-schema if needed (see Post Type Kit README)
 
 ## 2. Register CPT + constants class
 
-Create a constants class implementing `CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface`:
+Create `class-constants.php` extending `CodeSoup\PostTypeKit\Abstract_Entity_Constants`:
 
 - `POST_TYPE` — registered slug.
+- `TEXT_DOMAIN` — your plugin text domain (literal string for `__()` in this file only).
 - `SCHEMA_VERSION` — integer stored in JSON.
 - `searchable_meta_map()` — meta key → document field key.
 - `list_snapshot_keys()` — fields encoded to `post_excerpt`.
 - `get_labels()` — `post_type_singular`, `post_type_plural`.
 - `CAPABILITY_EDIT` and `CAPABILITY_LIST` on the interface (override when your CPT defines custom caps).
-- `use Default_Admin_List_Constants` for the core `edit.php` list, or set `admin_list_mode()` to `CUSTOM` (see package `docs/admin-list-ui.md`).
+- Inherited defaults: `admin_list_strings()`, `admin_list_columns()`, `list_column_cell()` (override keys or columns as needed).
+- Core `edit.php` list by default via `Default_Admin_List_Constants`, or set `admin_list_mode()` to `CUSTOM` (see package `docs/admin-list-ui.md`).
 
 Register the post type on `init` from a service provider.
 
@@ -59,7 +61,7 @@ Requires **codesoup/metabox-schema**. Extend `Abstract_Entity_Admin`:
 
 Edit-screen rendering uses `MetaboxSchema\Renderer`; field sanitization and validation on save use `MetaboxSchema\Validator` (already wired in the abstract admin).
 
-**Custom list UI:** extend `Abstract_Entity_Admin_List_Table`, override `create_admin_list_table()` on your admin class, and configure constants (`admin_list_page_slug`, menu parent, capabilities). Package docs: `docs/admin-list-ui.md`.
+**Custom list UI:** extend `Abstract_Entity_Admin_List_Table` (pass `Constants::class` to the parent constructor; implement `get_query_args()` only), override `create_admin_list_table()` on your admin class, and configure constants (`admin_list_page_slug`, menu parent, capabilities, list strings/columns). Override individual files under `{plugin}/templates/admin-list/` when you need different markup — copy only the partials you change. Package docs: `docs/admin-list-ui.md`.
 
 ## 6. Repository
 

@@ -1,6 +1,6 @@
 {
 	"name": "codesoup/post-type-kit",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Post Type Kit is a PHP library for WordPress plugin developers. It gives custom post types a consistent data layer: an Entity wraps WP_Post and a Repository wraps WP_Query. Every project is organized the same way.",
 	"type": "library",
 	"license": "MIT",
@@ -38,9 +38,9 @@
 		}
 	],
 	"autoload": {
-		"psr-4": {
-			"CodeSoup\\PostTypeKit\\": "src/"
-		}
+		"classmap": [
+			"src/"
+		]
 	},
 	"autoload-dev": {
 		"psr-4": {

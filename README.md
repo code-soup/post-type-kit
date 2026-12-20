@@ -57,7 +57,7 @@ Add methods to your Entity as the plugin grows. Templates, REST handlers, WP-CLI
 
 Each post type needs a few small classes that fill in the abstract parts:
 
-- **Constants class** implementing `Entity_Constants_Interface`. It defines `POST_TYPE`, optionally `SCHEMA_VERSION`, `get_labels()`, `list_snapshot_keys()` and `searchable_meta_map()`.
+- **Constants class** extending `Abstract_Entity_Constants` (or implementing `Entity_Constants_Interface` with the default traits). It defines `POST_TYPE`, `TEXT_DOMAIN`, optionally `SCHEMA_VERSION`, `get_labels()`, `list_snapshot_keys()`, `searchable_meta_map()`, and — for custom list UIs — `admin_list_strings()`, `admin_list_columns()`, and optional `list_column_cell()`.
 - **Entity** extending `Abstract_Entity`. It implements `from_array()`, `set_data()`, `generate_title()`, `generate_slug()`, `to_list_snapshot()`, `get_searchable_meta()` and `validate_domain()`.
 - **Repository** extending `Abstract_Entity_Repository`. It declares the entity and constants classes.
 - **Admin** (optional) extending `Abstract_Entity_Admin`. It supplies the entity name, the metabox schema, and how to build an entity from validated input.
@@ -113,15 +113,15 @@ example/acme-books/
 
 Plugin entry point: [`acme-books.php`](example/acme-books/acme-books.php).
 
-Every `includes/<post_type>/` folder uses the same filenames (`acme_book` shown):
+Every `includes/<post_type>/` folder uses the same WordPress-style filenames (`acme_book` shown):
 
-| File                                                                             | Purpose                                                                                                               |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [`Constants.php`](example/acme-books/includes/acme_book/Constants.php)           | `POST_TYPE`, labels for `register_post_type()`, excerpt snapshot keys, and the `post_meta` keys used in `meta_query`. |
-| [`Entity.php`](example/acme-books/includes/acme_book/Entity.php)                 | Extends `Abstract_Entity`. Holds the post type's getters and domain rules, and defines its list snapshot.             |
-| [`Admin.php`](example/acme-books/includes/acme_book/Admin.php)                   | Extends `Abstract_Entity_Admin`. Wires up the metabox and save cycle.                                                 |
-| [`Repository.php`](example/acme-books/includes/acme_book/Repository.php)         | Extends `Abstract_Entity_Repository`.                                                                                 |
-| [`metabox/schema.php`](example/acme-books/includes/acme_book/metabox/schema.php) | The custom fields for this post type.                                                                                 |
+| File                                                                                   | Purpose                                                                                                               |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [`class-constants.php`](example/acme-books/includes/acme_book/class-constants.php)   | `POST_TYPE`, `TEXT_DOMAIN`, labels for `register_post_type()`, excerpt snapshot keys, and the `post_meta` keys used in `meta_query`. |
+| [`class-entity.php`](example/acme-books/includes/acme_book/class-entity.php)           | Extends `Abstract_Entity`. Holds the post type's getters and domain rules, and defines its list snapshot.             |
+| [`class-admin.php`](example/acme-books/includes/acme_book/class-admin.php)             | Extends `Abstract_Entity_Admin`. Wires up the metabox and save cycle.                                                 |
+| [`class-repository.php`](example/acme-books/includes/acme_book/class-repository.php) | Extends `Abstract_Entity_Repository`.                                                                                 |
+| [`metabox/schema.php`](example/acme-books/includes/acme_book/metabox/schema.php)       | The custom fields for this post type.                                                                                 |
 
 `acme_author` and `acme_review` use the same filenames.
 
@@ -134,13 +134,15 @@ Every `includes/<post_type>/` folder uses the same filenames (`acme_book` shown)
 
 ## Reference
 
-Namespace: `CodeSoup\PostTypeKit`
+Namespace: `CodeSoup\PostTypeKit` (Composer classmap autoload under `src/`, WordPress-style `class-*.php` filenames).
 
 - `Abstract_Entity`
 - `Abstract_Entity_Repository`
 - `Abstract_Entity_Admin` (requires Metabox Schema)
 - `Admin\Abstract_Entity_Admin_List_Table`, `Admin\Entity_Admin_List_Controller` ([admin list UI](docs/admin-list-ui.md))
+- `Abstract_Entity_Constants` (recommended base for per-CPT `class-constants.php`)
 - `Contracts\Entity_Constants_Interface`
+- `Traits\Default_Entity_Constants` (list copy, columns, default cell rendering)
 - `Contracts\Hook_Registrar_Interface`
 - `Contracts\Plugin_Context_Interface`
 - `Support\Simple_Hook_Registrar`

@@ -106,13 +106,8 @@ final class Entity_Admin_List_Controller {
 
 	public function render_list_page(): void {
 		if ( ! current_user_can( $this->config->list_capability ) ) {
-			$text_domain = $this->plugin->get_text_domain();
-			wp_die(
-				esc_html__(
-					'You do not have permission to access this page.',
-					$text_domain // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralDomain
-				)
-			);
+			$strings = $this->constants_class::admin_list_strings();
+			wp_die( esc_html( $strings['access_denied'] ?? '' ) );
 		}
 
 		$this->list_table->render();

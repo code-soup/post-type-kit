@@ -17,6 +17,12 @@ Implement `Entity_Constants_Interface` and either:
 | `admin_list_menu_title()` | Menu label; empty uses `post_type_plural` from `get_labels()`. |
 | `admin_list_hide_wordpress_menu()` | When `true` (default), removes the core CPT list menu and redirects `load-edit.php`. |
 | `CAPABILITY_LIST` | Capability for viewing the list (defaults to `edit_posts`; align with your CPT capability map). |
+| `admin_list_strings()` | Translatable copy for bundled list partials (already translated; passed to templates as `$strings`). |
+| `admin_list_columns()` | Column id => header label for the custom list table. |
+| `admin_list_column_snapshot_map()` | Column id => excerpt snapshot key for primitive cells. |
+| `list_column_cell()` | Optional per-column rendering (defaults map snapshot fields and link the title column). |
+
+Extend `CodeSoup\PostTypeKit\Abstract_Entity_Constants` in your plugin `class-constants.php` and set `TEXT_DOMAIN` to your plugin slug. Override `admin_list_strings()`, columns, or `list_column_cell()` where the defaults are not enough. Bundled templates never call `__()` with a variable domain — all i18n stays in the constants class.
 
 `CAPABILITY_EDIT` still governs metabox save; both respect WordPress `map_meta_cap`.
 
@@ -58,7 +64,25 @@ Register the post type with `show_in_menu` pointing at the same parent when usin
 
 ## List table class
 
-Extend `Abstract_Entity_Admin_List_Table` and implement query/column hooks. Use `Abstract_Entity_Repository::find_for_list()` in `get_query_args()` when loading entities from excerpt snapshots.
+Extend `Abstract_Entity_Admin_List_Table`, pass your constants class to the parent constructor, and implement `get_query_args()` only. Column labels and cell HTML come from the constants class (`admin_list_columns()`, `list_column_cell()`). Use `Abstract_Entity_Repository::find_for_list()` in `get_query_args()` when loading entities from excerpt snapshots.
+
+```php
+final class Book_List_Table extends Abstract_Entity_Admin_List_Table {
+
+	public function __construct( Plugin_Context_Interface $plugin ) {
+		parent::__construct( $plugin, Constants::class );
+	}
+
+	protected function get_query_args( int $paged, int $per_page ): array {
+		return array(
+			'post_type'      => Constants::POST_TYPE,
+			'posts_per_page' => $per_page,
+			'paged'          => $paged,
+			'post_status'    => 'any',
+		);
+	}
+}
+```
 
 ## Wiring in Admin
 
@@ -79,10 +103,12 @@ Default partials live in the package at `templates/admin-list/`:
 
 - `page-header.php`, `search.php`, `table.php`, `table-headers.php`, `table-row.php`, `pagination.php`, `page-footer.php`
 
-Override paths (first match wins):
+Partials expect **already-translated** strings in `$strings` (from `admin_list_strings()`), not a text domain local. Copy only the partials you need to change.
 
-1. `{your-plugin}/templates/admin-list/{template}.php`
-2. Package templates
+**Partial override paths** (first readable file wins; no vendor copy):
+
+1. `{your-plugin}/templates/admin-list/{template}.php` — e.g. override `page-header.php` alone.
+2. Package templates under `vendor/codesoup/post-type-kit/templates/admin-list/` (Composer install path).
 
 | Filter | Arguments | Purpose |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 Fictional **Acme Books** plugin (`example-plugin` text domain) with one Post Type Kit post type `acme_book`. Adjust namespaces to match your plugin.
 
-## Constants
+## Constants (`class-constants.php`)
 
 ```php
 <?php
@@ -10,10 +10,11 @@ declare( strict_types=1 );
 
 namespace AcmeBooks\Book;
 
-use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
+use CodeSoup\PostTypeKit\Abstract_Entity_Constants;
 
-final class Constants implements Entity_Constants_Interface {
+final class Constants extends Abstract_Entity_Constants {
 
+	public const TEXT_DOMAIN    = 'example-plugin';
 	public const POST_TYPE      = 'acme_book';
 	public const SCHEMA_VERSION = 1;
 

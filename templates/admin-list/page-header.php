@@ -9,16 +9,16 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$text_domain = $text_domain ?? 'post-type-kit';
+$strings = is_array( $strings ?? null ) ? $strings : array();
 ?>
 <div class="post-type-kit-admin-list-header">
 	<h1><?php echo esc_html( (string) $page_title ); ?></h1>
 	<p class="post-type-kit-admin-list-actions">
 		<a class="button" href="<?php echo esc_url( (string) $back_url ); ?>">
-			<?php esc_html_e( '← Dashboard', $text_domain ); ?>
+			<?php echo esc_html( (string) ( $strings['back_to_dashboard'] ?? '' ) ); ?>
 		</a>
 		<a class="button button-primary" href="<?php echo esc_url( (string) $add_new_url ); ?>">
-			<?php esc_html_e( 'Add New', $text_domain ); ?>
+			<?php echo esc_html( (string) ( $strings['add_new'] ?? '' ) ); ?>
 		</a>
 	</p>
 </div>
