@@ -10,11 +10,14 @@ declare( strict_types=1 );
 
 namespace AcmeBooks\AcmeBook;
 
-use CodeSoup\PostTypeKit\Abstract_Entity_Constants;
+use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
+use CodeSoup\PostTypeKit\Traits\Default_Entity_Constants;
 
 defined( 'ABSPATH' ) || exit;
 
-final class Constants extends Abstract_Entity_Constants {
+final class Constants implements Entity_Constants_Interface {
+
+	use Default_Entity_Constants;
 
 	public const TEXT_DOMAIN    = 'acme-books';
 	public const POST_TYPE      = 'acme_book';
@@ -41,13 +44,6 @@ final class Constants extends Abstract_Entity_Constants {
 		return array(
 			'title'  => __( 'Title', 'acme-books' ),
 			'status' => __( 'Status', 'acme-books' ),
-		);
-	}
-
-	public static function admin_list_column_snapshot_map(): array {
-		return array(
-			'title'  => 'title',
-			'status' => 'status',
 		);
 	}
 }

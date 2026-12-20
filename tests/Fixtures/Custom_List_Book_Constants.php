@@ -57,10 +57,6 @@ class Custom_List_Book_Constants implements Entity_Constants_Interface {
 		return Book_Constants::admin_list_columns();
 	}
 
-	public static function admin_list_column_snapshot_map(): array {
-		return Book_Constants::admin_list_column_snapshot_map();
-	}
-
 	public static function list_column_cell( string $column_id, \WP_Post $post, array $snapshot ): string {
 		return Book_Constants::list_column_cell( $column_id, $post, $snapshot );
 	}

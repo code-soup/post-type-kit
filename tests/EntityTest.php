@@ -110,7 +110,7 @@ final class EntityTest extends TestCase {
 
 		$book = Book_Entity::from_array( array( 'title' => 'x', 'isbn' => '', 'status' => 'draft' ) );
 
-		$this->expectException( \CodeSoup\PostTypeKit\Exception\Json_Encode_Exception::class );
+		$this->expectException( \RuntimeException::class );
 		$book->to_json();
 	}
 

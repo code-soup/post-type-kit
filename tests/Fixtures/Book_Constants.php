@@ -10,12 +10,10 @@ declare( strict_types=1 );
 namespace CodeSoup\PostTypeKit\Tests\Fixtures;
 
 use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
-use CodeSoup\PostTypeKit\Traits\Default_Admin_List_Constants;
 use CodeSoup\PostTypeKit\Traits\Default_Entity_Constants;
 
 class Book_Constants implements Entity_Constants_Interface {
 
-	use Default_Admin_List_Constants;
 	use Default_Entity_Constants;
 
 	public const POST_TYPE      = 'acme_book';
@@ -39,7 +37,7 @@ class Book_Constants implements Entity_Constants_Interface {
 	}
 
 	public static function admin_list_strings(): array {
-		$strings = array(
+		return array(
 			'back_to_dashboard'  => '← Dashboard',
 			'add_new'            => 'Add New',
 			'pagination_page_of' => 'Page %1$s of %2$s',
@@ -47,7 +45,12 @@ class Book_Constants implements Entity_Constants_Interface {
 			'no_results'         => 'No books found.',
 			'access_denied'      => 'You do not have permission to access this page.',
 		);
+	}
 
-		return $strings;
+	public static function admin_list_columns(): array {
+		return array(
+			'title'  => 'Title',
+			'status' => 'Status',
+		);
 	}
 }

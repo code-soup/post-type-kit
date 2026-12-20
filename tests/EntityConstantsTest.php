@@ -11,8 +11,9 @@ namespace CodeSoup\PostTypeKit\Tests;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use CodeSoup\PostTypeKit\Abstract_Entity_Constants;
+use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
 use CodeSoup\PostTypeKit\Tests\Fixtures\Book_Constants;
+use CodeSoup\PostTypeKit\Traits\Default_Entity_Constants;
 use PHPUnit\Framework\TestCase;
 use WP_Post;
 
@@ -40,7 +41,9 @@ final class EntityConstantsTest extends TestCase {
 			}
 		);
 
-		$constants = new class() extends Abstract_Entity_Constants {
+		$constants = new class() implements Entity_Constants_Interface {
+			use Default_Entity_Constants;
+
 			public static function searchable_meta_map(): array {
 				return array();
 			}
@@ -68,8 +71,8 @@ final class EntityConstantsTest extends TestCase {
 	}
 
 	public function test_list_column_cell_title_uses_edit_link(): void {
-		$post            = new WP_Post();
-		$post->ID        = 5;
+		$post             = new WP_Post();
+		$post->ID         = 5;
 		$post->post_title = 'Alpine';
 
 		$html = Book_Constants::list_column_cell( 'title', $post, array( 'title' => 'Alpine' ) );
@@ -85,5 +88,14 @@ final class EntityConstantsTest extends TestCase {
 		$cell = Book_Constants::list_column_cell( 'title', $post, array( 'title' => 'Snapshot title' ) );
 
 		$this->assertStringContainsString( 'Snapshot title', $cell );
+	}
+
+	public function test_list_column_cell_uses_column_id_as_snapshot_key(): void {
+		$post     = new WP_Post();
+		$post->ID = 3;
+
+		$cell = Book_Constants::list_column_cell( 'status', $post, array( 'status' => 'publish' ) );
+
+		$this->assertSame( 'publish', $cell );
 	}
 }

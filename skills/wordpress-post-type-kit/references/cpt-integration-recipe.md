@@ -22,7 +22,7 @@ Declare a VCS repository for metabox-schema if needed (see Post Type Kit README)
 
 ## 2. Register CPT + constants class
 
-Create `class-constants.php` extending `CodeSoup\PostTypeKit\Abstract_Entity_Constants`:
+Create `class-constants.php` implementing `Entity_Constants_Interface` and using `Default_Entity_Constants`:
 
 - `POST_TYPE` — registered slug.
 - `TEXT_DOMAIN` — your plugin text domain (literal string for `__()` in this file only).
@@ -32,7 +32,7 @@ Create `class-constants.php` extending `CodeSoup\PostTypeKit\Abstract_Entity_Con
 - `get_labels()` — `post_type_singular`, `post_type_plural`.
 - `CAPABILITY_EDIT` and `CAPABILITY_LIST` on the interface (override when your CPT defines custom caps).
 - Inherited defaults: `admin_list_strings()`, `admin_list_columns()`, `list_column_cell()` (override keys or columns as needed).
-- Core `edit.php` list by default via `Default_Admin_List_Constants`, or set `admin_list_mode()` to `CUSTOM` (see package `docs/admin-list-ui.md`).
+- Core `edit.php` list by default from the trait, or set `admin_list_mode()` to `CUSTOM` (see package `docs/admin-list-ui.md`).
 
 Register the post type on `init` from a service provider.
 

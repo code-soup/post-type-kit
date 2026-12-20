@@ -57,7 +57,7 @@ Add methods to your Entity as the plugin grows. Templates, REST handlers, WP-CLI
 
 Each post type needs a few small classes that fill in the abstract parts:
 
-- **Constants class** extending `Abstract_Entity_Constants` (or implementing `Entity_Constants_Interface` with the default traits). It defines `POST_TYPE`, `TEXT_DOMAIN`, optionally `SCHEMA_VERSION`, `get_labels()`, `list_snapshot_keys()`, `searchable_meta_map()`, and — for custom list UIs — `admin_list_strings()`, `admin_list_columns()`, and optional `list_column_cell()`.
+- **Constants class** implementing `Entity_Constants_Interface` and using `Traits\Default_Entity_Constants`. It defines `POST_TYPE`, optionally `TEXT_DOMAIN` and `SCHEMA_VERSION`, `get_labels()`, `list_snapshot_keys()`, `searchable_meta_map()`, and — for custom list UIs — override `admin_list_strings()`, `admin_list_columns()`, or `list_column_cell()` when needed.
 - **Entity** extending `Abstract_Entity`. It implements `from_array()`, `set_data()`, `generate_title()`, `generate_slug()`, `to_list_snapshot()`, `get_searchable_meta()` and `validate_domain()`.
 - **Repository** extending `Abstract_Entity_Repository`. It declares the entity and constants classes.
 - **Admin** (optional) extending `Abstract_Entity_Admin`. It supplies the entity name, the metabox schema, and how to build an entity from validated input.
@@ -140,14 +140,11 @@ Namespace: `CodeSoup\PostTypeKit` (Composer classmap autoload under `src/`, Word
 - `Abstract_Entity_Repository`
 - `Abstract_Entity_Admin` (requires Metabox Schema)
 - `Admin\Abstract_Entity_Admin_List_Table`, `Admin\Entity_Admin_List_Controller` ([admin list UI](docs/admin-list-ui.md))
-- `Abstract_Entity_Constants` (recommended base for per-CPT `class-constants.php`)
 - `Contracts\Entity_Constants_Interface`
-- `Traits\Default_Entity_Constants` (list copy, columns, default cell rendering)
+- `Traits\Default_Entity_Constants` (WordPress core list defaults, list copy, columns, cell rendering)
 - `Contracts\Hook_Registrar_Interface`
 - `Contracts\Plugin_Context_Interface`
 - `Support\Simple_Hook_Registrar`
-- `Exception\Json_Encode_Exception`, thrown when an entity or its list snapshot can't be encoded to JSON
-
 Site-wide settings tabs belong in [codesoup/options](https://github.com/code-soup/options), not in Post Type Kit's post JSON.
 
 ## Development

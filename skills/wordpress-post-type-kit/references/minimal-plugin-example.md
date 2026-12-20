@@ -10,9 +10,12 @@ declare( strict_types=1 );
 
 namespace AcmeBooks\Book;
 
-use CodeSoup\PostTypeKit\Abstract_Entity_Constants;
+use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
+use CodeSoup\PostTypeKit\Traits\Default_Entity_Constants;
 
-final class Constants extends Abstract_Entity_Constants {
+final class Constants implements Entity_Constants_Interface {
+
+	use Default_Entity_Constants;
 
 	public const TEXT_DOMAIN    = 'example-plugin';
 	public const POST_TYPE      = 'acme_book';

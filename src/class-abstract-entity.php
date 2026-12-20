@@ -10,8 +10,6 @@ declare( strict_types=1 );
 namespace CodeSoup\PostTypeKit;
 
 use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
-use CodeSoup\PostTypeKit\Exception\Json_Encode_Exception;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -172,7 +170,7 @@ abstract class Abstract_Entity {
 	public function to_json(): string {
 		$json = wp_json_encode( $this->to_array(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		if ( false === $json ) {
-			throw new Json_Encode_Exception(
+			throw new \RuntimeException(
 				sprintf( 'Failed to encode %s to JSON.', static::class )
 			);
 		}
@@ -182,7 +180,7 @@ abstract class Abstract_Entity {
 	public function to_list_snapshot_json(): string {
 		$json = wp_json_encode( $this->to_list_snapshot(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		if ( false === $json ) {
-			throw new Json_Encode_Exception(
+			throw new \RuntimeException(
 				sprintf( 'Failed to encode list snapshot for %s.', static::class )
 			);
 		}

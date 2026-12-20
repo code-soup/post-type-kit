@@ -1,6 +1,6 @@
 <?php
 /**
- * Default admin list copy and column rendering for entity constants.
+ * Default admin list settings, copy, and column rendering for entity constants.
  *
  * @package CodeSoup\PostTypeKit
  */
@@ -9,12 +9,36 @@ declare( strict_types=1 );
 
 namespace CodeSoup\PostTypeKit\Traits;
 
+use CodeSoup\PostTypeKit\Admin\Admin_List_Mode;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Package-default admin list copy (text domain is always literal in i18n calls).
+ * Use on a constants class that implements {@see Entity_Constants_Interface}.
+ *
+ * Package-default admin list copy uses literal text domain in i18n calls.
  */
 trait Default_Entity_Constants {
+
+	public static function admin_list_mode(): string {
+		return Admin_List_Mode::WORDPRESS;
+	}
+
+	public static function admin_list_page_slug(): string {
+		return '';
+	}
+
+	public static function admin_list_menu_parent_slug(): ?string {
+		return null;
+	}
+
+	public static function admin_list_menu_title(): string {
+		return '';
+	}
+
+	public static function admin_list_hide_wordpress_menu(): bool {
+		return true;
+	}
 
 	public static function admin_list_strings(): array {
 		return array(
@@ -30,12 +54,6 @@ trait Default_Entity_Constants {
 	public static function admin_list_columns(): array {
 		return array(
 			'title' => __( 'Title', 'codesoup-post-type-kit' ),
-		);
-	}
-
-	public static function admin_list_column_snapshot_map(): array {
-		return array(
-			'title' => 'title',
 		);
 	}
 
@@ -57,11 +75,28 @@ trait Default_Entity_Constants {
 			return esc_html( $label );
 		}
 
-		$map = static::admin_list_column_snapshot_map();
-		if ( isset( $map[ $column_id ], $snapshot[ $map[ $column_id ] ] ) ) {
-			return esc_html( (string) $snapshot[ $map[ $column_id ] ] );
+		$key = static::admin_list_column_snapshot_key( $column_id );
+		if ( array_key_exists( $key, $snapshot ) ) {
+			return esc_html( (string) $snapshot[ $key ] );
 		}
 
 		return '';
+	}
+
+	/**
+	 * Excerpt snapshot key for a list column (defaults to column id).
+	 */
+	protected static function admin_list_column_snapshot_key( string $column_id ): string {
+		$overrides = static::admin_list_column_snapshot_key_overrides();
+		return $overrides[ $column_id ] ?? $column_id;
+	}
+
+	/**
+	 * Column id => snapshot key when they differ.
+	 *
+	 * @return array<string, string>
+	 */
+	protected static function admin_list_column_snapshot_key_overrides(): array {
+		return array();
 	}
 }

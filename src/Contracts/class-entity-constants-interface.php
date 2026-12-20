@@ -15,9 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * Implement on a constants class per custom post type.
  *
  * Implementing classes should also define POST_TYPE and SCHEMA_VERSION class constants.
- * Extend {@see \CodeSoup\PostTypeKit\Abstract_Entity_Constants} or use
- * {@see \CodeSoup\PostTypeKit\Traits\Default_Admin_List_Constants} and
- * {@see \CodeSoup\PostTypeKit\Traits\Default_Entity_Constants} for defaults.
+ * Use {@see \CodeSoup\PostTypeKit\Traits\Default_Entity_Constants} for admin list defaults.
  */
 interface Entity_Constants_Interface {
 
@@ -93,15 +91,6 @@ interface Entity_Constants_Interface {
 	 * @return array<string, string>
 	 */
 	public static function admin_list_columns(): array;
-
-	/**
-	 * Map list column ids to excerpt snapshot keys for primitive cell rendering.
-	 *
-	 * Omit a column id when {@see list_column_cell()} handles it instead.
-	 *
-	 * @return array<string, string> Column id => snapshot document key.
-	 */
-	public static function admin_list_column_snapshot_map(): array;
 
 	/**
 	 * Render one list table cell. Snapshot is decoded post_excerpt JSON (may be empty).

@@ -4,10 +4,7 @@ Post Type Kit post types can use the WordPress core list at `edit.php?post_type=
 
 ## Configuration (constants class)
 
-Implement `Entity_Constants_Interface` and either:
-
-- use `CodeSoup\PostTypeKit\Traits\Default_Admin_List_Constants` for the core list (default), or
-- override the admin list methods for a custom page.
+Implement `Entity_Constants_Interface` and use `CodeSoup\PostTypeKit\Traits\Default_Entity_Constants` for the core `edit.php` list (default). Override admin list methods when you need a custom page.
 
 | Method | Purpose |
 | --- | --- |
@@ -19,10 +16,9 @@ Implement `Entity_Constants_Interface` and either:
 | `CAPABILITY_LIST` | Capability for viewing the list (defaults to `edit_posts`; align with your CPT capability map). |
 | `admin_list_strings()` | Translatable copy for bundled list partials (already translated; passed to templates as `$strings`). |
 | `admin_list_columns()` | Column id => header label for the custom list table. |
-| `admin_list_column_snapshot_map()` | Column id => excerpt snapshot key for primitive cells. |
-| `list_column_cell()` | Optional per-column rendering (defaults map snapshot fields and link the title column). |
+| `list_column_cell()` | Per-column HTML (default: `title` links to the edit screen; other columns read the excerpt snapshot key matching the column id). |
 
-Extend `CodeSoup\PostTypeKit\Abstract_Entity_Constants` in your plugin `class-constants.php`. Override `admin_list_strings()`, columns, or `list_column_cell()` with **literal** text domains in every `__()` call (e.g. `'acme-books'`). Package defaults use `'codesoup-post-type-kit'`. Bundled templates never call `__()` — all i18n stays in the constants class.
+In your plugin `class-constants.php`, implement the interface and `use Default_Entity_Constants`. Override `admin_list_strings()`, columns, or `list_column_cell()` with **literal** text domains in every `__()` call (e.g. `'acme-books'`). When a column id differs from its snapshot key, override protected `admin_list_column_snapshot_key_overrides()` in the constants class. Package defaults use `'codesoup-post-type-kit'`. Bundled templates never call `__()` — all i18n stays in the constants class.
 
 `CAPABILITY_EDIT` still governs metabox save; both respect WordPress `map_meta_cap`.
 
@@ -31,8 +27,11 @@ Extend `CodeSoup\PostTypeKit\Abstract_Entity_Constants` in your plugin `class-co
 ```php
 use CodeSoup\PostTypeKit\Admin\Admin_List_Mode;
 use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
+use CodeSoup\PostTypeKit\Traits\Default_Entity_Constants;
 
 final class Constants implements Entity_Constants_Interface {
+
+	use Default_Entity_Constants;
 
 	public const CAPABILITY_LIST = 'edit_books';
 
