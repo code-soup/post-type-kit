@@ -74,13 +74,35 @@ final class Post_Type {
 		}
 		unset( $call_args['labels'] );
 
+		$extra_capabilities = $constants_class::post_type_extra_capabilities();
+		$constant_args      = $constants_class::post_type_args();
+		if ( isset( $constant_args['capabilities'] ) && is_array( $constant_args['capabilities'] ) ) {
+			$extra_capabilities = wp_parse_args( $constant_args['capabilities'], $extra_capabilities );
+			unset( $constant_args['capabilities'] );
+		}
+		if ( isset( $call_args['capabilities'] ) && is_array( $call_args['capabilities'] ) ) {
+			$extra_capabilities = wp_parse_args( $call_args['capabilities'], $extra_capabilities );
+			unset( $call_args['capabilities'] );
+		}
+
 		$args = wp_parse_args(
 			$call_args,
 			wp_parse_args(
-				$constants_class::post_type_args(),
+				$constant_args,
 				self::default_post_type_args()
 			)
 		);
+
+		if ( ! array_key_exists( 'capability_type', $args ) ) {
+			$args['capability_type'] = $constants_class::post_type_capability_type();
+		}
+
+		$args['map_meta_cap'] = true;
+
+		unset( $args['capabilities'] );
+		if ( array() !== $extra_capabilities ) {
+			$args['capabilities'] = $extra_capabilities;
+		}
 
 		$labels = self::build_labels( $entity_labels );
 		$labels = wp_parse_args( $constants_class::post_type_labels(), $labels );
@@ -187,7 +209,6 @@ final class Post_Type {
 			'show_in_nav_menus'  => false,
 			'show_in_admin_bar'  => false,
 			'show_in_rest'       => false,
-			'capability_type'    => 'post',
 			'map_meta_cap'       => true,
 			'hierarchical'       => false,
 			'supports'           => array( 'title' ),

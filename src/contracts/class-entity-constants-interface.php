@@ -20,14 +20,33 @@ defined( 'ABSPATH' ) || exit;
 interface Entity_Constants_Interface {
 
 	/**
-	 * Capability required to edit posts of this type.
+	 * WordPress {@see register_post_type()} capability_type (string or singular/plural pair).
+	 *
+	 * @return string|array{0: string, 1?: string}
 	 */
-	public const CAPABILITY_EDIT = 'edit_posts';
+	public static function post_type_capability_type(): string|array;
 
 	/**
-	 * Capability required to view the admin list screen.
+	 * Extra capability map entries merged into register_post_type() capabilities (meta caps only).
+	 *
+	 * @return array<string, string>
 	 */
-	public const CAPABILITY_LIST = 'edit_posts';
+	public static function post_type_extra_capabilities(): array;
+
+	/**
+	 * Capability to edit posts of this type (plural stem, e.g. edit_books).
+	 */
+	public static function capability_edit_posts(): string;
+
+	/**
+	 * Capability to delete posts of this type (e.g. delete_books).
+	 */
+	public static function capability_delete_posts(): string;
+
+	/**
+	 * Capability to view the admin list screen (defaults to {@see capability_edit_posts()}).
+	 */
+	public static function capability_list_posts(): string;
 
 	/**
 	 * Admin list UI mode: {@see \CodeSoup\PostTypeKit\Admin\Admin_List_Mode::WORDPRESS} or ::CUSTOM.

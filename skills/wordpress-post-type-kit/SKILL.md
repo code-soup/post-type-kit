@@ -47,6 +47,14 @@ Read the numbered workflow: [references/cpt-integration-recipe.md](references/cp
 
 For end-to-end stubs (fictional **book** CPT, `ExamplePlugin` / **Acme Books**), see [references/minimal-plugin-example.md](references/minimal-plugin-example.md).
 
+## Capabilities
+
+- Declare `post_type_capability_type()` on the constants class (trait default: sanitized `POST_TYPE` slug).
+- `Post_Type::build_args()` registers with `capability_type`, `map_meta_cap => true`, and merges only `post_type_extra_capabilities()` (or partial `capabilities` in `post_type_args()` / `register()` overrides) — not a full WordPress capability map.
+- Admin and custom list code call `capability_edit_posts()`, `capability_list_posts()`, and `capability_delete_posts()` (trait derives `edit_{plural}` / `delete_{plural}`).
+
+**Breaking change:** remove `CAPABILITY_EDIT` / `CAPABILITY_LIST` interface constants; replace usages with the methods above and drop hand-built `capabilities` arrays from constants unless you need extra meta caps.
+
 ## Persistence rules
 
 1. **Full document** → `post_content` via `Abstract_Entity::to_json()`.

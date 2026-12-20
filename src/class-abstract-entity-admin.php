@@ -273,7 +273,7 @@ abstract class Abstract_Entity_Admin {
 		}
 
 		$constants = $this->get_constants_class();
-		if ( ! current_user_can( $constants::CAPABILITY_EDIT ) ) {
+		if ( ! current_user_can( $constants::capability_edit_posts() ) ) {
 			return null;
 		}
 
@@ -312,7 +312,7 @@ abstract class Abstract_Entity_Admin {
 		}
 
 		$constants = $this->get_constants_class();
-		if ( ! current_user_can( $constants::CAPABILITY_EDIT ) ) {
+		if ( ! current_user_can( $constants::capability_edit_posts() ) ) {
 			return;
 		}
 

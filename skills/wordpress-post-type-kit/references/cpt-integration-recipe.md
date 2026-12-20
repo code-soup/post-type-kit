@@ -30,8 +30,9 @@ Create `class-constants.php` implementing `Entity_Constants_Interface` and using
 - `searchable_meta_map()` — meta key → document field key.
 - `list_snapshot_keys()` — fields encoded to `post_excerpt`.
 - `get_labels()` — `post_type_singular`, `post_type_plural`.
-- Optional `post_type_args()` / `post_type_labels()` partials for `register_post_type()` (empty defaults on the trait).
-- `CAPABILITY_EDIT` and `CAPABILITY_LIST` on the interface (override when your CPT defines custom caps).
+- Optional `post_type_capability_type()` (defaults to sanitized `POST_TYPE` slug; plural stem gets an `s` like WordPress) and `post_type_extra_capabilities()` for non-standard meta caps only.
+- Optional `post_type_args()` / `post_type_labels()` partials for `register_post_type()` (empty defaults on the trait). Do not pass a full `capabilities` map unless you need extras — `Post_Type::build_args()` sets `capability_type`, `map_meta_cap`, and merges extras only.
+- `capability_edit_posts()`, `capability_delete_posts()`, `capability_list_posts()` from the trait (override when cap slugs differ).
 - Inherited defaults: `admin_list_strings()`, `admin_list_columns()`, `list_column_cell()` (override keys or columns as needed).
 - Core `edit.php` list by default from the trait, or set `admin_list_mode()` to `CUSTOM` (see package `docs/admin-list-ui.md`).
 

@@ -22,6 +22,45 @@ defined( 'ABSPATH' ) || exit;
 trait Default_Entity_Constants {
 
 	/**
+	 * @return string|array{0: string, 1?: string}
+	 */
+	public static function post_type_capability_type(): string|array {
+		return sanitize_key( static::POST_TYPE );
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	public static function post_type_extra_capabilities(): array {
+		return array();
+	}
+
+	public static function capability_plural_stem(): string {
+		$type = static::post_type_capability_type();
+		if ( is_array( $type ) ) {
+			if ( isset( $type[1] ) && '' !== $type[1] ) {
+				return sanitize_key( (string) $type[1] );
+			}
+
+			return sanitize_key( (string) $type[0] ) . 's';
+		}
+
+		return sanitize_key( $type ) . 's';
+	}
+
+	public static function capability_edit_posts(): string {
+		return 'edit_' . static::capability_plural_stem();
+	}
+
+	public static function capability_delete_posts(): string {
+		return 'delete_' . static::capability_plural_stem();
+	}
+
+	public static function capability_list_posts(): string {
+		return static::capability_edit_posts();
+	}
+
+	/**
 	 * @return array<string, mixed>
 	 */
 	public static function post_type_args(): array {

@@ -13,14 +13,14 @@ Implement `Entity_Constants_Interface` and use `CodeSoup\PostTypeKit\Traits\Defa
 | `admin_list_menu_parent_slug()` | Parent menu slug for a submenu; `null` registers a top-level menu. |
 | `admin_list_menu_title()` | Menu label; empty uses `post_type_plural` from `get_labels()`. |
 | `admin_list_hide_wordpress_menu()` | When `true` (default), removes the core CPT list menu and redirects `load-edit.php`. |
-| `CAPABILITY_LIST` | Capability for viewing the list (defaults to `edit_posts`; align with your CPT capability map). |
+| `capability_list_posts()` | Capability for viewing the list (trait default: `edit_{plural}` from `post_type_capability_type()`). |
 | `admin_list_strings()` | Translatable copy for bundled list partials (already translated; passed to templates as `$strings`). |
 | `admin_list_columns()` | Column id => header label for the custom list table. |
 | `list_column_cell()` | Per-column HTML (default: `title` links to the edit screen; other columns read the excerpt snapshot key matching the column id). |
 
 In your plugin `class-constants.php`, implement the interface and `use Default_Entity_Constants`. Override `admin_list_strings()`, columns, or `list_column_cell()` with **literal** text domains in every `__()` call (e.g. `'acme-books'`). When a column id differs from its snapshot key, override protected `admin_list_column_snapshot_key_overrides()` in the constants class. Package defaults use `'codesoup-post-type-kit'`. Bundled templates never call `__()` — all i18n stays in the constants class.
 
-`CAPABILITY_EDIT` still governs metabox save; both respect WordPress `map_meta_cap`.
+`capability_edit_posts()` governs metabox save and meta sync; registration uses `map_meta_cap => true`.
 
 ### Example: custom list under Settings
 
@@ -32,8 +32,6 @@ use CodeSoup\PostTypeKit\Traits\Default_Entity_Constants;
 final class Constants implements Entity_Constants_Interface {
 
 	use Default_Entity_Constants;
-
-	public const CAPABILITY_LIST = 'edit_books';
 
 	public static function admin_list_mode(): string {
 		return Admin_List_Mode::CUSTOM;
@@ -122,7 +120,7 @@ Inject a custom renderer by passing `Admin_List_Template_Renderer_Interface` int
 
 When mode is `CUSTOM` and a list table is provided:
 
-1. Registers an admin menu page (top-level or submenu) requiring `CAPABILITY_LIST`.
+1. Registers an admin menu page (top-level or submenu) requiring `capability_list_posts()`.
 2. Optionally removes the core CPT list menu and redirects `edit.php?post_type=…` to the custom page.
 3. Renders the list via your `Abstract_Entity_Admin_List_Table` subclass.
 4. Highlights the custom menu item on post edit screens when a submenu parent is configured.

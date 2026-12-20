@@ -11,8 +11,11 @@ namespace CodeSoup\PostTypeKit\Tests\Fixtures;
 
 use CodeSoup\PostTypeKit\Admin\Admin_List_Mode;
 use CodeSoup\PostTypeKit\Contracts\Entity_Constants_Interface;
+use CodeSoup\PostTypeKit\Traits\Default_Entity_Constants;
 
 class Custom_List_Book_Constants implements Entity_Constants_Interface {
+
+	use Default_Entity_Constants;
 
 	public const POST_TYPE      = 'acme_book';
 	public const SCHEMA_VERSION = 1;
@@ -47,14 +50,6 @@ class Custom_List_Book_Constants implements Entity_Constants_Interface {
 
 	public static function get_labels(): array {
 		return Book_Constants::get_labels();
-	}
-
-	public static function post_type_args(): array {
-		return array();
-	}
-
-	public static function post_type_labels(): array {
-		return array();
 	}
 
 	public static function admin_list_strings(): array {

@@ -44,6 +44,8 @@ final class EntityConstantsTest extends TestCase {
 		$constants = new class() implements Entity_Constants_Interface {
 			use Default_Entity_Constants;
 
+			public const POST_TYPE = 'kit_item';
+
 			public static function searchable_meta_map(): array {
 				return array();
 			}

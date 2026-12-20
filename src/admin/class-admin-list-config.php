@@ -46,7 +46,7 @@ final class Admin_List_Config {
 		return new self(
 			$mode,
 			$constants_class::POST_TYPE,
-			$constants_class::CAPABILITY_LIST,
+			$constants_class::capability_list_posts(),
 			$constants_class::admin_list_page_slug(),
 			$constants_class::admin_list_menu_parent_slug(),
 			$menu_title,

@@ -23,6 +23,7 @@ final class PostTypeTest extends TestCase {
 		parent::setUp();
 		Monkey\setUp();
 		Functions\when( '__' )->returnArg( 1 );
+		Functions\when( 'sanitize_key' )->returnArg( 1 );
 		Post_Type::reset_scheduled_for_tests();
 	}
 
@@ -41,6 +42,66 @@ final class PostTypeTest extends TestCase {
 		$this->assertSame( array( 'title' ), $args['supports'] );
 		$this->assertSame( 'Books', $args['label'] );
 		$this->assertStringContainsString( 'codesoup-post-type-kit', (string) $args['description'] );
+		$this->assertSame( 'acme_book', $args['capability_type'] );
+		$this->assertTrue( $args['map_meta_cap'] );
+		$this->assertArrayNotHasKey( 'capabilities', $args );
+	}
+
+	public function test_build_args_sets_capability_type_from_constants_and_merges_extra_capabilities(): void {
+		$constants = new class() implements Entity_Constants_Interface {
+			use Default_Entity_Constants;
+
+			public const POST_TYPE = 'kit_widget';
+
+			public static function searchable_meta_map(): array {
+				return array();
+			}
+
+			public static function list_snapshot_keys(): array {
+				return array();
+			}
+
+			public static function get_labels(): array {
+				return array(
+					'post_type_singular' => 'Widget',
+					'post_type_plural'   => 'Widgets',
+				);
+			}
+
+			public static function post_type_capability_type(): string|array {
+				return array( 'kit_widget', 'kit_widgets' );
+			}
+
+			public static function post_type_extra_capabilities(): array {
+				return array(
+					'publish_kit_widgets' => 'publish_kit_widgets',
+				);
+			}
+		};
+
+		$args = Post_Type::build_args(
+			$constants::class,
+			array(
+				'capabilities' => array(
+					'delete_kit_widgets' => 'delete_kit_widgets',
+				),
+			)
+		);
+
+		$this->assertSame( array( 'kit_widget', 'kit_widgets' ), $args['capability_type'] );
+		$this->assertSame(
+			array(
+				'delete_kit_widgets'  => 'delete_kit_widgets',
+				'publish_kit_widgets' => 'publish_kit_widgets',
+			),
+			$args['capabilities']
+		);
+	}
+
+	public function test_trait_derives_list_and_edit_capabilities_from_post_type_slug(): void {
+		$this->assertSame( 'edit_acme_books', Book_Constants::capability_edit_posts() );
+		$this->assertSame( 'delete_acme_books', Book_Constants::capability_delete_posts() );
+		$this->assertSame( Book_Constants::capability_edit_posts(), Book_Constants::capability_list_posts() );
 	}
 
 	public function test_build_args_merges_constants_post_type_args_and_overrides(): void {
